@@ -6,7 +6,9 @@ Read this before you edit the final report in `final_report/`, whether you are a
 
 The first version of the full report (`report/Acrobot_Report.pdf`, 37 pages, Phases 1–4, with the code in `code/`) was generated in one go. We checked its Phase 1 maths against the official "Phase 1 Solution and Phase 2 Helper" PDF, and the numbers were correct. Even so, we decided not to reuse it. We are rewriting the report phase by phase, so every line is something we can explain in the viva.
 
-The new report is `final_report/Acrobot_Final_Report.tex`. Each phase is added to it as we finish it. Phase 1 sections 1.1–1.5 are done; linearisation and transfer functions are next.
+For now each phase is written as its own report in `final_report/phaseN/`, by different teammates. We will combine them into one final report later. Phase 1 is in `final_report/phase1/`: sections 1.1–1.5 are done, and linearisation and transfer functions are next.
+
+The style rules below apply to every phase, so the parts match when we combine them.
 
 Leave these folders as they are:
 
@@ -17,11 +19,11 @@ Leave these folders as they are:
 
 | Path | What it is |
 |---|---|
-| `final_report/Acrobot_Final_Report.tex` | Final report source (LaTeX) |
-| `final_report/Acrobot_Final_Report.pdf` | Compiled final report |
-| `final_report/figures/acrobot_angles.png` | Handout figure with θ₁, θ₂ relabelled as q₁, q₂ |
+| `final_report/phase1/Acrobot_Phase1_Report.tex` | Phase 1 source (LaTeX) |
+| `final_report/phase1/Acrobot_Phase1_Report.pdf` | Compiled Phase 1 report |
+| `final_report/phase1/figures/acrobot_angles.png` | Handout figure with θ₁, θ₂ relabelled as q₁, q₂ |
 
-Build with `cd final_report && latexmk -pdf Acrobot_Final_Report.tex`. Figure 2 (the four equilibria) is drawn in TikZ inside the `.tex`.
+Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. Other phases go in `final_report/phase2/`, `phase3/` and `phase4/`. Reuse the Phase 1 preamble (fonts, double spacing, headings, captions) so the parts look the same. Figure 2 (the four equilibria) is drawn in TikZ inside the `.tex`.
 
 ## Changes Mohammad made to Phase 1
 
