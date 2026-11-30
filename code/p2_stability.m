@@ -50,8 +50,11 @@ for k = 1:4
     fprintf('rank ctrb = %d\n', rank(ctrb(A, B)));
     fprintf('rank obsv C1 = %d\n', rank(obsv(A, C1)));
     fprintf('rank obsv C2 = %d\n', rank(obsv(A, C2)));
-    G1
-    G2
+    [n1, d1] = tfdata(G1, 'v');
+    [n2, ~] = tfdata(G2, 'v');
+    fprintf('G1 = Q1/T numerator: %s\n', mat2str(n1, 4));
+    fprintf('G2 = Q2/T numerator: %s\n', mat2str(n2, 4));
+    fprintf('G1, G2 denominator: %s\n', mat2str(d1, 4));
     disp('zeros of G1 =');
     disp(zero(G1));
     disp('zeros of G2 =');
