@@ -22,6 +22,7 @@
 % ---------- look ----------
 \definecolor{linkred}{RGB}{140,45,45}
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\renewcommand{\thesection}{\arabic{section}}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{1.2em}{0.4em}
 \titlespacing*{\subsection}{0pt}{0.9em}{0.2em}
@@ -128,9 +129,8 @@ We describe the pose of the acrobot with two angles (Figure~\ref{fig:acrobot}):
   \item $q_2$ is the angle of link 2 relative to link 1, not relative to the
   vertical. The absolute angle of link 2 is therefore $q_1+q_2$.
 \end{itemize}
-So $q_2=0$ means the two links are in line. Both links are uniform rods, so each
-centre of mass is at the middle of its link. The parameters are listed in
-Table~\ref{tab:params}.
+Both links are uniform rods, so each centre of mass is at the middle of its link.
+The parameters are in Table~\ref{tab:params}.
 
 \begin{table}[H]
 \centering
@@ -168,13 +168,12 @@ U &= -m_1 g\,\ell_{c1}\cos q_1 - m_2 g\big(\ell_1\cos q_1 + \ell_{c2}\cos(q_1+q_
   &= -14.715\cos q_1 - 9.81\cos(q_1+q_2).
 \end{aligned}
 \end{equation}
-The kinetic energy of both links (motion of each centre of mass plus rotation of
-each link) is quadratic in the joint velocities, and can be written with the
-inertia matrix $M(q)$ of Section~\ref{sec:eom}:
+The kinetic energy of both links can be written with the inertia matrix $M(q)$ of
+Section~\ref{sec:eom} (derivation in Appendix~\ref{app:hand}):
 \begin{equation}
 T = \tfrac12\,\qd^{T} M(q)\,\qd .
 \end{equation}
-The Lagrangian is $L = T - U$:
+and the Lagrangian is
 \begin{equation}
 L = \tfrac12\,\qd^{T} M(q)\,\qd + 14.715\cos q_1 + 9.81\cos(q_1+q_2).
 \end{equation}
@@ -188,10 +187,9 @@ The Lagrangian gives the equations of motion in the standard two-link form:
 M(q)\,\qdd + C(q,\qd)\,\qd = \tau_g(q) + B\,\tau .
 \label{eq:eom}
 \end{equation}
-Here $M(q)$ is the inertia matrix, $C(q,\qd)\qd$ contains the centrifugal and
-Coriolis terms, $\tau_g(q) = -\partial U/\partial q$ is the gravity torque, and
-$B=[0\ \ 1]^T$ because the motor acts only at the elbow. With our parameter values
-these terms are:
+Here $C(q,\qd)\qd$ holds the centrifugal and Coriolis terms,
+$\tau_g = -\partial U/\partial q$ is the gravity torque, and $B=[0\ \ 1]^T$ because
+the motor acts only at the elbow. With our parameters:
 \begin{gather}
 M(q) = \begin{bmatrix} 2.663 + 2\cos q_2 & 1.33 + \cos q_2 \\
                        1.33 + \cos q_2 & 1.33 \end{bmatrix}, \\[4pt]
@@ -206,8 +204,7 @@ The determinant of $M(q)$ is
 \det M = (2.663 + 2\cos q_2)(1.33) - (1.33 + \cos q_2)^2
        = 1.7729 - \cos^2 q_2 \;\ge\; 0.7729 > 0 .
 \end{equation}
-Since $\cos^2 q_2 \le 1$, $\det M>0$ for every pose, so $M(q)$ can always be
-inverted and the state equation is
+so $M(q)$ can always be inverted and the state equation is
 \begin{equation}
 \dot x = f(x,\tau) = \begin{bmatrix} \qd_1 \\ \qd_2 \\
   M(q)^{-1}\big(\tau_g(q) + B\tau - C(q,\qd)\,\qd\big) \end{bmatrix}.
@@ -216,25 +213,21 @@ inverted and the state equation is
 % -----------------------------------------------------
 \subsection{Equilibria}
 
-At an equilibrium $\qd^{*}=0$ and $\qdd^{*}=0$, so the inertia and velocity terms
-of \eqref{eq:eom} vanish:
+At an equilibrium $\qd^{*}=\qdd^{*}=0$, so \eqref{eq:eom} reduces to
 \begin{equation}
-M(q^*)\cdot 0 + C(q^*,0)\cdot 0 = \tau_g(q^*) + B\tau^*
-\quad\Longrightarrow\quad \tau_g(q^*) + B\tau^* = 0 .
+\tau_g(q^*) + B\tau^* = 0 .
 \end{equation}
 With $\tau^*=0$ the two rows are
 \begin{align}
 \text{Row 1 (shoulder):}&\quad -14.715\sin q_1 - 9.81\sin(q_1+q_2) = 0,\\
 \text{Row 2 (elbow):}&\quad -9.81\sin(q_1+q_2) = 0 .
 \end{align}
-Row 2 gives $\sin(q_1+q_2)=0$. Substituting this into row 1 leaves $\sin q_1 = 0$.
-A sine is zero only at $0$ or $\pi$, so
+Row 2 gives $\sin(q_1+q_2)=0$, and then row 1 gives $\sin q_1 = 0$, so
 \begin{equation}
 q_1^* \in \{0,\pi\}, \qquad q_1^*+q_2^* \in \{0,\pi\}
 \quad\Longrightarrow\quad q_2^* \in \{0,\pi\}.
 \end{equation}
-Angles that differ by $2\pi$ give the same pose, so there are four equilibria, all
-with $\qd^*=0$ and $\tau^*=0$ (Table~\ref{tab:eq} and Figure~\ref{fig:eq}).
+This gives four equilibria (Table~\ref{tab:eq}, Figure~\ref{fig:eq}).
 
 \begin{table}[H]
 \centering
@@ -254,42 +247,154 @@ $(\pi,\,\pi)$ & Up   & Folded back, pointing down\\
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1.2cm,y=1.2cm,
-  lnk/.style={line width=3.2pt,linkred,line cap=round},
-  l1/.style={line width=3.2pt,black!65,line cap=round},
-  jt/.style={circle,fill=black,inner sep=1.5pt},
-  pv/.style={circle,draw=black,fill=white,line width=0.8pt,inner sep=2pt}]
-  % link 1 is dark grey, link 2 is red; folded link 2 is drawn slightly to the side
-  % (0,0) hanging
-  \draw[l1] (0,0) -- (0,-0.8); \draw[lnk] (0,-0.8) -- (0,-2.4);
-  \node[pv] at (0,0) {}; \node[jt] at (0,-0.8) {};
-  % (0,pi)
-  \draw[l1] (3.6,0) -- (3.6,-0.8); \draw[lnk] (3.72,-0.8) -- (3.72,0.8);
-  \draw[thin] (3.6,-0.8) -- (3.72,-0.8);
-  \node[pv] at (3.6,0) {}; \node[jt] at (3.66,-0.8) {};
-  % (pi,0) upright
-  \draw[l1] (7.2,0) -- (7.2,0.8); \draw[lnk] (7.2,0.8) -- (7.2,2.4);
-  \node[pv] at (7.2,0) {}; \node[jt] at (7.2,0.8) {};
-  % (pi,pi)
-  \draw[l1] (10.8,0) -- (10.8,0.8); \draw[lnk] (10.92,0.8) -- (10.92,-0.8);
-  \draw[thin] (10.8,0.8) -- (10.92,0.8);
-  \node[pv] at (10.8,0) {}; \node[jt] at (10.86,0.8) {};
-  % labels
-  \foreach \x/\a/\b in {0/{(0,\,0)}/Hanging, 3.6/{(0,\,\pi)}/Link 2 inverted,
-                        7.2/{(\pi,\,0)}/Upright, 10.8/{(\pi,\,\pi)}/Link 1 inverted}{
-    \node at (\x,-3.0) {$\a$};
-    \node[font=\small] at (\x,-3.5) {\b};
-  }
-\end{tikzpicture}
-\caption{The four equilibria $(q_1^*,q_2^*)$ with zero input torque. Link 1 (grey)
-is 1~m long and link 2 (red) is 2~m long. The open circle is the shoulder pivot
-and the dot is the elbow. Where link 2 folds back over link 1 it is drawn slightly
-to the side so both links are visible.}
+\includegraphics[width=0.62\textwidth]{figures/equilibria_hand.png}
+\caption{The four equilibria $(q_1^*,q_2^*)$ with zero input torque. Link 1 is
+green and link 2 is red. The open circle is the shoulder pivot and the dot is the
+elbow. Where link 2 folds back over link 1 it is drawn beside it.}
 \label{fig:eq}
 \end{figure}
 
-Row 1 says gravity must give zero torque about the shoulder, since it has no
-motor. This holds only when the combined centre of mass of the two links is
-directly above or below the shoulder, as in all four poses.
+Physically, row 1 says gravity must give zero torque about the unpowered shoulder,
+so the combined centre of mass must be directly above or below it.
+
+% -----------------------------------------------------
+\subsection{Linearisation}
+\label{sec:lin}
+
+Near an equilibrium the motion is small, so we write
+$q = q^* + \delta q$, $\qd = \delta\qd$, $\qdd = \delta\qdd$, $\tau = \delta\tau$
+and keep only first-order terms:
+\begin{equation}
+\begin{aligned}
+M(q)\,\qdd &\approx M^*\,\delta\qdd, && M^* = M(q^*),\\
+C(q,\qd)\,\qd &\approx 0 && \text{(product of two velocities)},\\
+\tau_g(q^*+\delta q) &\approx \underbrace{\tau_g(q^*)}_{=\,0} + K^*\delta q, &&
+K^* = \frac{\partial \tau_g}{\partial q}\Big|_{q^*}.
+\end{aligned}
+\end{equation}
+Differentiating $\tau_g$ gives
+\begin{equation}
+K^* = -\begin{bmatrix} 14.715\cos q_1^* + 9.81\cos(q_1^*+q_2^*) & 9.81\cos(q_1^*+q_2^*) \\
+9.81\cos(q_1^*+q_2^*) & 9.81\cos(q_1^*+q_2^*) \end{bmatrix}.
+\end{equation}
+The linear model is then
+\begin{equation}
+M^*\delta\qdd = K^*\delta q + B\,\delta\tau
+\;\Longrightarrow\;
+\delta\qdd = G\,\delta q + b\,\delta\tau, \qquad G = (M^*)^{-1}K^*,\quad b = (M^*)^{-1}B,
+\label{eq:lin}
+\end{equation}
+or in state-space form, with $\delta x = [\delta q_1,\ \delta q_2,\ \delta\qd_1,\ \delta\qd_2]^T$,
+\begin{equation}
+\delta\dot x = A\,\delta x + \bar B\,\delta\tau, \quad
+A = \begin{bmatrix} 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ G_{11} & G_{12} & 0 & 0 \\ G_{21} & G_{22} & 0 & 0 \end{bmatrix},\quad
+\bar B = \begin{bmatrix} 0 \\ 0 \\ b_1 \\ b_2 \end{bmatrix},\quad
+\begin{aligned} \delta q_1 &= [1\ 0\ 0\ 0]\,\delta x,\\ \delta q_2 &= [0\ 1\ 0\ 0]\,\delta x. \end{aligned}
+\end{equation}
+
+At the upright $(\pi,0)$ we have $\cos q_2^*=1$ and $\cos q_1^* = \cos(q_1^*+q_2^*) = -1$,
+which gives (hand calculation in Appendix~\ref{app:hand})
+\begin{gather}
+M^* = \begin{bmatrix} 4.663 & 2.33 \\ 2.33 & 1.33 \end{bmatrix},\qquad
+K^* = \begin{bmatrix} 24.525 & 9.81 \\ 9.81 & 9.81 \end{bmatrix},\\[4pt]
+G = \begin{bmatrix} 12.629 & -12.693 \\ -14.749 & 29.612 \end{bmatrix},\qquad
+b = \begin{bmatrix} -3.015 \\ 6.033 \end{bmatrix}.
+\end{gather}
+$K^*$ is positive here: a small tilt creates a gravity torque in the same direction, so the
+acrobot falls further. $b_1<0$ means the elbow torque pushes the shoulder the
+other way, which is the only way the motor can move link 1.
+
+Across the four equilibria $M^*$ depends only on $q_2^*$: it is the matrix above
+for $q_2^*=0$ and $\left[\begin{smallmatrix} 0.663 & 0.33\\ 0.33 & 1.33\end{smallmatrix}\right]$
+for $q_2^*=\pi$. Table~\ref{tab:lin} lists the results.
+
+\begin{table}[H]
+\centering
+\caption{Linearised models at the four equilibria.}
+\label{tab:lin}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$(q_1^*,q_2^*)$ & $K^*$ & $G$ & $b$\\
+\midrule
+$(0,0)$ & $-9.81\begin{bmatrix} 2.5 & 1 \\ 1 & 1 \end{bmatrix}$ &
+$\begin{bmatrix} -12.629 & 12.693 \\ 14.749 & -29.612 \end{bmatrix}$ &
+$\begin{bmatrix} -3.015 \\ 6.033 \end{bmatrix}$ \\[10pt]
+$(0,\pi)$ & $-9.81\begin{bmatrix} 0.5 & -1 \\ -1 & -1 \end{bmatrix}$ &
+$\begin{bmatrix} -12.629 & 12.693 \\ 10.509 & 4.227 \end{bmatrix}$ &
+$\begin{bmatrix} -0.427 \\ 0.858 \end{bmatrix}$ \\[10pt]
+$(\pi,0)$ & $9.81\begin{bmatrix} 2.5 & 1 \\ 1 & 1 \end{bmatrix}$ &
+$\begin{bmatrix} 12.629 & -12.693 \\ -14.749 & 29.612 \end{bmatrix}$ &
+$\begin{bmatrix} -3.015 \\ 6.033 \end{bmatrix}$ \\[10pt]
+$(\pi,\pi)$ & $9.81\begin{bmatrix} 0.5 & -1 \\ -1 & -1 \end{bmatrix}$ &
+$\begin{bmatrix} 12.629 & -12.693 \\ -10.509 & -4.227 \end{bmatrix}$ &
+$\begin{bmatrix} -0.427 \\ 0.858 \end{bmatrix}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Changing $q_1^*$ from $0$ to $\pi$ flips the sign of every cosine in $K^*$, so $K^*$
+and $G$ change sign while $M^*$ and $b$ stay the same.
+
+% -----------------------------------------------------
+\subsection{Transfer functions}
+
+Taking the Laplace transform of \eqref{eq:lin} with zero initial conditions gives
+$(s^2 I - G)\,Q(s) = b\,T(s)$. Inverting the $2\times 2$ matrix gives the transfer
+functions from the torque to each joint angle:
+\begin{equation}
+\frac{Q_1(s)}{T(s)} = \frac{b_1 s^2 + (G_{12}b_2 - G_{22}b_1)}{\Delta(s)},\qquad
+\frac{Q_2(s)}{T(s)} = \frac{b_2 s^2 + (G_{21}b_1 - G_{11}b_2)}{\Delta(s)},
+\end{equation}
+\begin{equation}
+\Delta(s) = s^4 - (G_{11}+G_{22})\,s^2 + (G_{11}G_{22} - G_{12}G_{21}).
+\end{equation}
+The poles are the roots of $\Delta(s)$, which are the eigenvalues of $A$. At the
+upright, for example,
+\begin{equation}
+\frac{Q_1(s)}{T(s)} = \frac{-3.015\,s^2 + 12.69}{s^4 - 42.24\,s^2 + 186.8},\qquad
+\frac{Q_2(s)}{T(s)} = \frac{6.033\,s^2 - 31.73}{s^4 - 42.24\,s^2 + 186.8}.
+\end{equation}
+Table~\ref{tab:tf} gives all four. Only even powers of $s$ appear because the model
+has no friction, so the poles come in $\pm$ pairs. The $(0,\pi)$ result matches the
+course helper document.
+
+\begin{table}[H]
+\centering
+\caption{Transfer functions from $\tau$ to $q_1$ and $q_2$, and their poles.}
+\label{tab:tf}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+$(q_1^*,q_2^*)$ & $Q_1(s)/T(s)$ & $Q_2(s)/T(s)$ & Poles\\
+\midrule
+$(0,0)$ & $\dfrac{-3.015s^2 - 12.69}{s^4 + 42.24s^2 + 186.8}$ &
+$\dfrac{6.033s^2 + 31.73}{s^4 + 42.24s^2 + 186.8}$ & $\pm j2.240,\ \pm j6.101$\\[12pt]
+$(0,\pi)$ & $\dfrac{-0.427s^2 + 12.69}{s^4 + 8.403s^2 - 186.8}$ &
+$\dfrac{0.858s^2 + 6.346}{s^4 + 8.403s^2 - 186.8}$ & $\pm 3.177,\ \pm j4.301$\\[12pt]
+$(\pi,0)$ & $\dfrac{-3.015s^2 + 12.69}{s^4 - 42.24s^2 + 186.8}$ &
+$\dfrac{6.033s^2 - 31.73}{s^4 - 42.24s^2 + 186.8}$ & $\pm 2.240,\ \pm 6.101$\\[12pt]
+$(\pi,\pi)$ & $\dfrac{-0.427s^2 - 12.69}{s^4 - 8.403s^2 - 186.8}$ &
+$\dfrac{0.858s^2 - 6.346}{s^4 - 8.403s^2 - 186.8}$ & $\pm 4.301,\ \pm j3.177$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================
+\clearpage
+\appendix
+\singlespacing
+\section{Hand derivations}
+\label{app:hand}
+
+Our handwritten working for the inertia matrix, $\det M$ and the linearisation at
+the upright. The potential energy used with $L = T - U$ is
+$U = -14.715\cos q_1 - 9.81\cos(q_1+q_2)$ (Section~1.3).
+
+\begin{center}
+\includegraphics[width=0.8\textwidth]{figures/appendix_page1.png}\\[6pt]
+\includegraphics[width=0.8\textwidth]{figures/appendix_page2.png}\\[6pt]
+\includegraphics[width=0.8\textwidth]{figures/appendix_page3.png}
+\end{center}
 
 \end{document}
