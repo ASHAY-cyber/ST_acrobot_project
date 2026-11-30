@@ -1,0 +1,18 @@
+scenario: passive
+title: 'No control: released from (1.0, 0.5) rad'
+controller: 'off'
+equilibrium:
+- 3.1416
+- 0.0
+start:
+- 1.0
+- 0.5
+sim_time: 15.0
+expected: fall
+final_state_error: 3.79
+held_equilibrium: false
+PASS: true
+matlab_result: conservative swinging (no damping in the model)
+peak_torque: 0.0
+time_at_torque_limit_s: 0.0
+control_rate_hz: 1000.0

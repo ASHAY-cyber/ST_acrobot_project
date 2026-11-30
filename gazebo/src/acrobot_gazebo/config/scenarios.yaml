@@ -1,0 +1,88 @@
+# Test scenarios for the Gazebo acrobot. The Phase 3 cases are the ones in
+# code/p3_response.m; the Phase 4 cases follow code/p4_swingup.m.
+#
+#   controller  swingup | pump | lqr | off
+#   eq          equilibrium for `lqr` (angles may use "pi")
+#   Q, R        LQR weights for `lqr` (code/p3_design.m)
+#   start       initial [q1, q2]; velocities start at zero
+#   duration    sim seconds to run (and record)
+#   expect      hold  -> pass if the state ends within 0.02 of the equilibrium (MATLAB's test)
+#               fall  -> pass if it does not
+#   pushes      (push test only) shoulder impulses in N m s, each applied to link 1
+#               in a single physics step once the arm has been balanced for `settle` s
+
+p4_swingup:
+  title: "Phase 4: swing-up from hanging, LQR catches at the top"
+  controller: swingup
+  start: [0, 0]
+  duration: 20
+  expect: hold
+  matlab: "LQR takes over and holds the upright (t = 6.6 s; 2.5-17.9 s over 20 random small starts)"
+
+p4_pump_only:
+  title: "Phase 4: energy pumping only (no LQR)"
+  controller: pump
+  start: [0, 0]
+  duration: 20
+  expect: fall
+  matlab: "energy is regulated near Edes but the acrobot never stays up"
+
+p3_upright_007:
+  title: "Phase 3: upright (pi,0), start 0.07 rad off"
+  controller: lqr
+  eq: [pi, 0]
+  Q: [10, 10, 1, 1]
+  start: [pi + 0.07, 0]
+  duration: 6
+  expect: hold
+  matlab: "recovers"
+
+p3_upright_012:
+  title: "Phase 3: upright (pi,0), start 0.12 rad off"
+  controller: lqr
+  eq: [pi, 0]
+  Q: [10, 10, 1, 1]
+  start: [pi + 0.12, 0]
+  duration: 6
+  expect: fall
+  matlab: "falls (outside the 0.089 rad region)"
+
+p3_0pi:
+  title: "Phase 3: (0,pi), large start (0.5, 2.5) rad off"
+  controller: lqr
+  eq: [0, pi]
+  Q: [100, 100, 10, 10]
+  start: [0.5, pi + 2.5]
+  duration: 10
+  expect: hold
+  matlab: "recovers"
+
+p3_pipi:
+  title: "Phase 3: (pi,pi), start 0.3 rad off in both angles"
+  controller: lqr
+  eq: [pi, pi]
+  Q: [100, 100, 10, 10]
+  start: [pi + 0.3, pi + 0.3]
+  duration: 10
+  expect: hold
+  matlab: "recovers"
+
+push_test:
+  title: "Push test: shoulder impulses on the balanced upright"
+  controller: swingup
+  recatch: true
+  start: [0, 0]
+  duration: 75
+  expect: hold
+  settle: 4.0                    # s balanced before each push
+  pushes: [0.2, 0.4, 0.6, 0.95]  # N m s, applied to link 1 in one physics step
+  push_threshold: 0.75           # N m s: the model recovers below this (0.73-0.77 for 20-2 ms delay)
+  matlab: "model (same equations): 0.2, 0.4, 0.6 recover; 0.95 falls, then the swing-up catches it again"
+
+passive:
+  title: "No control: released from (1.0, 0.5) rad"
+  controller: "off"
+  start: [1.0, 0.5]
+  duration: 15
+  expect: fall
+  matlab: "conservative swinging (no damping in the model)"

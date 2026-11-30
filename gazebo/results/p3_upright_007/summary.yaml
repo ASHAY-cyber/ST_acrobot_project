@@ -1,0 +1,18 @@
+scenario: p3_upright_007
+title: 'Phase 3: upright (pi,0), start 0.07 rad off'
+controller: lqr
+equilibrium:
+- 3.1416
+- 0.0
+start:
+- 3.2116
+- 0.0
+sim_time: 6.0
+expected: hold
+final_state_error: 2.43e-05
+held_equilibrium: true
+PASS: true
+matlab_result: recovers
+peak_torque: 18.72
+time_at_torque_limit_s: 0.0
+control_rate_hz: 1000.0

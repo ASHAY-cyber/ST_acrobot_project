@@ -1,0 +1,18 @@
+scenario: p3_pipi
+title: 'Phase 3: (pi,pi), start 0.3 rad off in both angles'
+controller: lqr
+equilibrium:
+- 3.1416
+- 3.1416
+start:
+- 3.4416
+- 3.4416
+sim_time: 10.0
+expected: hold
+final_state_error: 3.71e-06
+held_equilibrium: true
+PASS: true
+matlab_result: recovers
+peak_torque: 3.26
+time_at_torque_limit_s: 0.0
+control_rate_hz: 1000.0

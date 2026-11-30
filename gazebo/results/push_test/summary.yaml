@@ -1,0 +1,48 @@
+scenario: push_test
+title: 'Push test: shoulder impulses on the balanced upright'
+controller: swingup
+equilibrium:
+- 3.1416
+- 0.0
+start:
+- 0.0
+- 0.0
+sim_time: 75.0
+expected: hold
+final_state_error: 2.04e-12
+held_equilibrium: true
+PASS: true
+matlab_result: 'model (same equations): 0.2, 0.4, 0.6 recover; 0.95 falls, then the
+  swing-up catches it again'
+peak_torque: 20.0
+time_at_torque_limit_s: 2.42
+control_rate_hz: 1000.0
+Edes: 24.525
+mean_energy_last_5s: 24.525
+lqr_handover_t: 7.06
+catches: 2
+pushes:
+- impulse: 0.2
+  t: 13.997
+  outcome: recovered
+  recovery_time: 1.89
+  landed_after: 0.011
+  measured_impulse: 0.2
+- impulse: 0.4
+  t: 19.888
+  outcome: recovered
+  recovery_time: 2.15
+  landed_after: 0.012
+  measured_impulse: 0.4
+- impulse: 0.6
+  t: 26.034
+  outcome: recovered
+  recovery_time: 1.87
+  landed_after: 0.01
+  measured_impulse: 0.6
+- impulse: 0.95
+  t: 31.899
+  outcome: fell
+  landed_after: 0.002
+  measured_impulse: 0.95
+pushes_not_reached: []

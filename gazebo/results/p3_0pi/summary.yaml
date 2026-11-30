@@ -1,0 +1,18 @@
+scenario: p3_0pi
+title: 'Phase 3: (0,pi), large start (0.5, 2.5) rad off'
+controller: lqr
+equilibrium:
+- 0.0
+- 3.1416
+start:
+- 0.5
+- 5.6416
+sim_time: 10.0
+expected: hold
+final_state_error: 2.87e-06
+held_equilibrium: true
+PASS: true
+matlab_result: recovers
+peak_torque: 20.0
+time_at_torque_limit_s: 0.21
+control_rate_hz: 1000.0

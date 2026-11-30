@@ -1,0 +1,20 @@
+scenario: p4_pump_only
+title: 'Phase 4: energy pumping only (no LQR)'
+controller: pump
+equilibrium:
+- 3.1416
+- 0.0
+start:
+- 0.0
+- 0.0
+sim_time: 20.0
+expected: fall
+final_state_error: 4.93
+held_equilibrium: false
+PASS: true
+matlab_result: energy is regulated near Edes but the acrobot never stays up
+peak_torque: 20.0
+time_at_torque_limit_s: 4.18
+control_rate_hz: 1000.0
+Edes: 24.525
+mean_energy_last_5s: 24.304
