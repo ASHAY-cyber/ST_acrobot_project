@@ -115,3 +115,7 @@ These changes are made by `build_final.py`, so they only affect the combined rep
 - Combined report: figures, tables, Outputs, the flowchart and equations are numbered by phase (Figure 2.3, Table 3.1, Output 4.2, equation (1.5)), set in `build_final.py` with `\counterwithin{…}{section}`.
 - Every figure is now referred to in the text: Phase 2 cites the pole–zero maps next to the stability table, and Phase 3 cites the region-of-attraction grids where the safe radius is defined.
 - `code/README.md` lists each plot with its figure number in the final report and its name in the submission zip's `code plots/` folder.
+
+## Team name (1 Dec 2026)
+
+- Our team name is Team NR. It is on the final report's cover (between the title and the names, set in `build_final.py`) and in the repo README.

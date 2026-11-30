@@ -2,7 +2,7 @@
 
 Modelling, analysis and control of the Acrobot, a two-link pendulum with a motor at the elbow only.
 
-**Team:** Ashay Tiwari (2025102037), Ridhim Mittal (2025102075), Aditya Narayan Gaur (2025102104), Mohammad Dhilawala (2025112002)
+**Team NR:** Ashay Tiwari (2025102037), Ridhim Mittal (2025102075), Aditya Narayan Gaur (2025102104), Mohammad Dhilawala (2025112002)
 
 ## Contents
 
