@@ -8,7 +8,7 @@ Modelling, analysis and control of the Acrobot, a two-link pendulum with a motor
 
 | Folder | What's inside |
 |---|---|
-| `final_report/` | Final-report parts, one folder per phase (`phase1/` and `phase2/` done so far), to be combined later. Read `final_report/CHANGES.md` before editing |
+| `final_report/` | Final-report parts, one folder per phase (`phase1/` to `phase4/`), to be combined later. Read `final_report/CHANGES.md` before editing |
 | `report/` | Earlier full report covering Phases 1–4 (PDF and Word) |
 | `code/` | MATLAB code that regenerates every number and figure in the report; see `code/README.md` |
 | `phase1/` | Phase 1 modelling report as submitted (PDF and LaTeX source) |
@@ -19,9 +19,7 @@ Modelling, analysis and control of the Acrobot, a two-link pendulum with a motor
 Requires MATLAB R2020a or newer with the Control System Toolbox. From the `code` folder:
 
 ```matlab
-run_all      % Phase 2: stability analysis
-run_phase3   % Phase 3: LQR control around equilibria
-run_phase4   % Phase 4: swing-up
+run_all      % runs Phase 2 (stability), Phase 3 (LQR control) and Phase 4 (swing-up)
 ```
 
 ## Building the Phase 1 report

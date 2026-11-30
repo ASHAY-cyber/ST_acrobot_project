@@ -14,6 +14,8 @@
 \usepackage{float}
 \usepackage{etoolbox}
 \usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\DeclareCaptionType{termout}[Output][List of outputs]
+\DeclareCaptionType{flowchart}[Flowchart][List of flowcharts]
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
@@ -132,7 +134,7 @@ $\tau = -Ke$ as soon as $V < \rho$.
 To choose $\rho$ we picked 4000 random starting states near the top and ran the
 saturated LQR from each one. Figure~\ref{fig:rho} shows the outcome against the
 starting $V$. Every start with $V<50$ recovered, and the first failure was at
-$V = 53.3$ (Figure~\ref{fig:term_rho}). We chose $\rho = 10$, which leaves a
+$V = 53.3$ (Output~\ref{fig:term_rho}). We chose $\rho = 10$, which leaves a
 large safety margin.
 
 \begin{figure}[H]
@@ -144,18 +146,18 @@ plotted against the starting value of $V$. Every start below $\rho=10$
 \label{fig:rho}
 \end{figure}
 
-The whole controller is summarised in Figure~\ref{fig:flow}. Every 1~ms we
+The whole controller is summarised in Flowchart~\ref{fig:flow}. Every 1~ms we
 measure the state, compute $H$ and $V$, and pick the torque from either the
 pumping law or the LQR. The torque is then clipped and applied for the next
 step.
 
-\begin{figure}[H]
+\begin{flowchart}[H]
 \centering
 \includegraphics[width=0.46\textwidth]{figures/flowchart.png}
 \caption{Flowchart of the swing-up controller. It pumps energy until $V<10$,
 then switches to the upright LQR for good.}
 \label{fig:flow}
-\end{figure}
+\end{flowchart}
 
 % -----------------------------------------------------
 \subsection{The result}
@@ -174,6 +176,15 @@ At $t = 6.61$~s, $V$ finally drops below 10. The LQR takes over and pulls the
 acrobot to the upright position. After that, $V$ keeps falling until it is about
 $10^{-20}$ at 20~s and the torque goes to zero. The torque was at its limit for
 9\% of the run.
+
+The energy plot has two short spikes, near 3.7~s and 6.1~s, up to about 50~J.
+Both happen when link 1 swings through the bottom fast, at about 8--9~rad/s,
+while the energy is already above $E_{des}$. The pumping term
+$k_3\,\qd_1\,(H-E_{des})$ then becomes very large, and Equation~\eqref{eq:tau}
+asks for about 1500~N\,m. The motor stays at $+20$~N\,m, and while $\qd_2>0$ this
+adds energy through $\dot H = \qd_2\,\tau$, even though there is already too much.
+Once the links slow down, the torque leaves the limit and the energy returns to
+$E_{des}$ within about 0.3~s.
 
 \begin{figure}[H]
 \centering
@@ -202,21 +213,21 @@ reaches $E_{des}$ (top), but $q_1$ keeps passing $\pi$ without staying there
 \end{figure}
 
 The MATLAB output for the choice of $\rho$ and for both runs is shown in
-Figure~\ref{fig:term_rho}.
+Output~\ref{fig:term_rho}.
 
-\begin{figure}[H]
+\begin{termout}[H]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/terminal_p4_rho_swingup.png}
 \caption{MATLAB output of \texttt{p4\_rho} and \texttt{p4\_swingup}.}
 \label{fig:term_rho}
-\end{figure}
+\end{termout}
 
 % -----------------------------------------------------
 \subsection{When it fails}
 
 The swing-up does not work for every choice of gains. We tried 18 gain sets,
 with $k_1\in\{20,50,100\}$, $k_2\in\{5,10\}$ and $k_3\in\{1,3,10\}$, each for
-40~s from the same start. Only 6 of them succeeded (Figure~\ref{fig:term_sweep}).
+40~s from the same start. Only 6 of them succeeded (Output~\ref{fig:term_sweep}).
 
 What separates them is how often the torque hits the 20~N\,m limit
 (Figure~\ref{fig:sweep}). The successful sets are at the limit only 2--10\% of
@@ -245,13 +256,13 @@ median of 6.6~s (range 2.5--17.9~s). The faster gains $k=[50,\,5,\,10]$
 switched sooner, after a median of 2.4~s, but failed once in 20. We kept
 $[20,\,10,\,10]$ because it is more reliable.
 
-\begin{figure}[H]
+\begin{termout}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/terminal_p4_sweep.png}
 \caption{MATLAB output of \texttt{p4\_sweep}: the 18 gain sets, and the runs
 from 20 random starting states.}
 \label{fig:term_sweep}
-\end{figure}
+\end{termout}
 
 % -----------------------------------------------------
 \subsection{Limitations}
@@ -270,10 +281,11 @@ torque when the acrobot hangs exactly at rest.
 % =====================================================
 \section{Conclusion}
 
-We are finally done. Here is what each phase gave us.
+Here is what each phase gave us.
 
 In Phase 1 we wrote the equations of motion and found four equilibria with zero
-torque: hanging, upright, and the two folded poses.
+torque: hanging, upright, and the two folded poses. Other poses can also be held,
+but only with a constant torque of at most 9.81~N\,m.
 
 In Phase 2 we found that only the hanging position is stable, and only
 marginally, because there is no friction. The other three are unstable, and our
@@ -291,8 +303,7 @@ $V<10$. This swings the acrobot up from hanging and holds it upright, from all
 20 random starts we tried, as long as the gains keep the motor out of
 saturation most of the time.
 
-So, starting from a pendulum hanging straight down, we have successfully
-created a self-balancing acrobot that swings itself up and stays upright, using
-only one motor at the elbow.
+So, in simulation, an acrobot starting from hanging straight down swings itself
+up and stays upright, using only one motor at the elbow.
 
 \end{document}

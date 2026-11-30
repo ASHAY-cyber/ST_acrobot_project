@@ -50,6 +50,8 @@ Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. O
 - Use the handout's notation: q₁, q₂, τ, M(q), C(q, q̇), τg(q), B.
 - The handout asks for a single-column, double-spaced report. The `.tex` uses `\doublespacing`; keep it.
 - Anything written with AI help must be rewritten in our own words and be explainable by every teammate in the viva.
+- Plots are **Figures**. MATLAB Command Window screenshots are **Outputs** (Output 1, 2, …) and the swing-up diagram is a **Flowchart**, each numbered on its own. They use the caption types `termout` and `flowchart`, declared with `\DeclareCaptionType` after the `caption` package. Refer to them as `Output~\ref{…}` and `Flowchart~\ref{…}`.
+- No filler sentences about how we felt ("surprisingly", "the good news", "finally done"). Every sentence should state a step, a number or a reason.
 
 ## Linearisation and transfer functions (sections 1.6 and 1.7)
 
@@ -68,3 +70,13 @@ Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. O
 - 2.4: P fails because the closed loop has only even powers of s (one sweep plot). PD fails because n₂ and n₀ have opposite signs. The cause is a right-half-plane zero (2.052 / 2.293) next to the unstable pole 2.240, which leads to full-state feedback in Phase 3. One sentence notes that an observer-based controller could work in principle (each angle alone is observable), but it would be very sensitive.
 - 2.2 also shows the pole-zero maps, kept because they are easy to explain.
 - Removed on purpose, to keep it simple: the energy/FFT panels, the 1 rad hanging run, the root loci, and the PD heat map. The originals are in `code/figures/` if needed.
+
+## Review fixes (30 Nov 2026)
+
+- Phases 3 and 4: MATLAB screenshots relabelled as Outputs and the flowchart as Flowchart 1; all references updated.
+- Phase 3, section 3.5: the failing starts at (0, π) are six starts at δq₁ = ±π, δq₂ ≈ 0 (the (π, π) pose), not "two corner points". The text now says why they fail (the wrapped error flips sign half a turn from the target).
+- Phase 3, section 3.1: LQR's stability guarantee now states its conditions (controllable, Q positive definite, R > 0) and that MATLAB's `lqr` solves the Riccati equation.
+- Phase 3 and 4: filler sentences removed; no numbers or results changed.
+- Phase 2, section 2.3: the hanging-position paragraph now quotes the energy drift (< 3 × 10⁻¹¹ J) and the two frequencies (2.240, 6.101 rad/s) shown in its figure.
+- Phase 4, section 4.5: added the explanation of the two energy spikes in the swing-up plot (torque saturation while link 1 passes the bottom fast).
+- Phase 4 conclusion: mentions the constant-torque equilibria from Phase 1 and says the swing-up result is in simulation.
