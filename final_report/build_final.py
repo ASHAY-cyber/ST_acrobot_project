@@ -52,10 +52,41 @@ pre = pre.replace(
 old_head = "\\fancyhead[R]{\\small Phase 1: Modelling}"
 assert old_head in pre
 pre = pre.replace(old_head, "\\fancyhead[R]{\\small Final report}")
+old_left = "\\fancyhead[L]{\\small Analysis and Control of the Acrobot}"
+assert old_left in pre
+pre = pre.replace(old_left, "\\fancyhead[L]{\\small Self-Balancing Acrobot}")
+# Let floats move so pages are not left half empty, and allow fuller pages.
+pre += ("\\renewcommand{\\topfraction}{0.9}\n"
+        "\\renewcommand{\\bottomfraction}{0.8}\n"
+        "\\renewcommand{\\textfraction}{0.07}\n"
+        "\\renewcommand{\\floatpagefraction}{0.8}\n"
+        "\\setcounter{topnumber}{3}\n"
+        "\\setcounter{totalnumber}{5}\n")
 
-title = between(p1, "\\begin{titlepage}", "\\end{titlepage}") + "\\end{titlepage}\n"
-assert "Phase 1: Modelling" in title
-title = title.replace("Phase 1: Modelling", "Final report: Phases 1--4")
+
+names = between(p1, "\\begin{tabular}{ll}", "\\end{tabular}") + "\\end{tabular}\n"
+
+title = (
+    "\\begin{titlepage}\n"
+    "\\thispagestyle{empty}\n"
+    "\\begin{tikzpicture}[remember picture,overlay]\n"
+    "\\node[opacity=0.25,inner sep=0] at (current page.center)\n"
+    "  {\\includegraphics[width=\\paperwidth]{cover/background.png}};\n"
+    "\\end{tikzpicture}\n"
+    "\\centering\n"
+    "\\vspace*{1.5cm}\n"
+    "\\makebox[\\textwidth]{\\fontfamily{pag}\\fontsize{30}{36}\\bfseries\\selectfont SYSTEMS THINKING}\\par\n"
+    "\\vspace{-0.35cm}\n"
+    "\\makebox[\\textwidth]{\\fontfamily{pag}\\fontsize{30}{36}\\bfseries\\selectfont COURSE PROJECT 2026}\\par\n"
+    "\\vspace{1cm}\n"
+    "{\\huge Self-Balancing Acrobot\\par}\n"
+    "\\vspace{1.5cm}\n"
+    "{\\Large\\setstretch{1.3}\n" + names + "}\n"
+    "\\vspace{1.5cm}\n\n"
+    "\\includegraphics[width=0.75\\textwidth]{cover/meme.png}\n"
+    "\\vfill\n"
+    "\\end{titlepage}\n"
+)
 
 intro_p1 = between(p1, "\\section*{Introduction}", "\\clearpage\n\\appendix")
 i = intro_p1.index("\\section{Phase 1")
@@ -68,18 +99,47 @@ phase4 = body(read(P4), "\\section{Phase 4")
 k = phase4.index("\\section{Conclusion}")
 phase4, conclusion = phase4[:k], phase4[k:]
 
+def banner(n):
+    """Big PHASE n heading at the top of the phase's first page."""
+    return ("{\\centering\\fontfamily{pag}\\fontsize{40}{48}\\bfseries\\selectfont "
+            "PHASE %d\\par}\n\\vspace{1cm}\n\n" % n)
+
+
+def floats_free(text):
+    """Swap [H] (here, always) for [htbp] so LaTeX can fill pages."""
+    for env in ("figure", "table", "termout", "flowchart"):
+        text = text.replace("\\begin{%s}[H]" % env, "\\begin{%s}[htbp]" % env)
+    return text
+
+
+the_end = (
+    "\\clearpage\n"
+    "\\thispagestyle{empty}\n"
+    "\\begin{tikzpicture}[remember picture,overlay]\n"
+    "\\node[opacity=0.25,inner sep=0] at (current page.center)\n"
+    "  {\\includegraphics[width=\\paperwidth]{cover/background.png}};\n"
+    "\\end{tikzpicture}\n"
+    "\\begin{center}\n"
+    "\\vspace*{2cm}\n"
+    "{\\fontfamily{pag}\\fontsize{48}{56}\\bfseries\\selectfont THE END\\par}\n"
+    "\\vspace{1.5cm}\n"
+    "\\includegraphics[width=0.85\\textwidth]{cover/the_end.png}\n"
+    "\\end{center}\n"
+)
+
 parts = [
     pre,
     "\\begin{document}\n\n",
     title,
     "\n{\\singlespacing\\tableofcontents}\n\\clearpage\n\n\\doublespacing\n\n",
     header("Introduction"), intro,
-    "\\clearpage\n", header("Phase 1: Modelling"), phase1,
-    "\\clearpage\n", header("Phase 2: Stability analysis"), phase2,
-    "\\clearpage\n", header("Phase 3: Control around the equilibria"), phase3,
-    "\\clearpage\n", header("Phase 4: Swing-up"), phase4,
-    "\\clearpage\n", header("Conclusion"), conclusion,
+    "\\clearpage\n", header("Phase 1: Modelling"), banner(1), floats_free(phase1),
+    "\\clearpage\n", header("Phase 2: Stability analysis"), banner(2), floats_free(phase2),
+    "\\clearpage\n", header("Phase 3: Control around the equilibria"), banner(3), floats_free(phase3),
+    "\\clearpage\n", header("Phase 4: Swing-up"), banner(4), floats_free(phase4),
+    "\\clearpage\n", header("Conclusion"), floats_free(conclusion),
     header("Appendix"), appendix,
+    the_end,
     "\\end{document}\n",
 ]
 OUT.write_text(

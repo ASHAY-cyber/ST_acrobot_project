@@ -33,7 +33,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Analysis and Control of the Acrobot}
+\fancyhead[L]{\small Self-Balancing Acrobot}
 \fancyhead[R]{\small Final report}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -48,29 +48,40 @@
 \newcommand{\qd}{\dot q}
 \newcommand{\qdd}{\ddot q}
 
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
 \begin{document}
 
 \begin{titlepage}
 \thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\node[opacity=0.25,inner sep=0] at (current page.center)
+  {\includegraphics[width=\paperwidth]{cover/background.png}};
+\end{tikzpicture}
 \centering
-\vspace*{3cm}
-{\LARGE\bfseries Analysis and Control of the Acrobot\par}
-\vspace{0.8cm}
-{\Large Final report: Phases 1--4\par}
-\vspace{0.4cm}
-{\large Systems Thinking (EC5.202) \textperiodcentered\ Project Report\par}
-\vspace{2cm}
+\vspace*{1.5cm}
+\makebox[\textwidth]{\fontfamily{pag}\fontsize{30}{36}\bfseries\selectfont SYSTEMS THINKING}\par
+\vspace{-0.35cm}
+\makebox[\textwidth]{\fontfamily{pag}\fontsize{30}{36}\bfseries\selectfont COURSE PROJECT 2026}\par
+\vspace{1cm}
+{\huge Self-Balancing Acrobot\par}
+\vspace{1.5cm}
+{\Large\setstretch{1.3}
 \begin{tabular}{ll}
 Ashay Tiwari & 2025102037\\
 Ridhim Mittal & 2025102075\\
 Aditya Narayan Gaur & 2025102104\\
 Mohammad Dhilawala & 2025112002\\
 \end{tabular}
+}
+\vspace{1.5cm}
+
+\includegraphics[width=0.75\textwidth]{cover/meme.png}
 \vfill
-{\large IIIT Hyderabad\par}
-\vspace{0.3cm}
-{\large November 2026\par}
-\vspace*{2cm}
 \end{titlepage}
 
 {\singlespacing\tableofcontents}
@@ -115,6 +126,9 @@ two other unstable equilibria, and find how far from equilibrium each still work
 % =====================================================
 \clearpage
 \fancyhead[R]{\small Phase 1: Modelling}
+{\centering\fontfamily{pag}\fontsize{40}{48}\bfseries\selectfont PHASE 1\par}
+\vspace{1cm}
+
 \section{Phase 1: Modelling}
 
 This phase covers the equations of motion, the equilibria, and the linearised
@@ -123,7 +137,7 @@ model and transfer functions about each equilibrium.
 % -----------------------------------------------------
 \subsection{The system}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.38\textwidth]{figures/acrobot_angles.png}
 \caption{The acrobot, from the project handout, with the joint angles marked as
@@ -140,7 +154,7 @@ We describe the pose of the acrobot with two angles (Figure~\ref{fig:acrobot}):
 Both links are uniform rods, so each centre of mass is at the middle of its link.
 The parameters are in Table~\ref{tab:params}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Parameters of the acrobot.}
 \label{tab:params}
@@ -237,7 +251,7 @@ q_1^* \in \{0,\pi\}, \qquad q_1^*+q_2^* \in \{0,\pi\}
 \end{equation}
 This gives four equilibria (Table~\ref{tab:eq}, Figure~\ref{fig:eq}).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{The four equilibria with zero input torque.}
 \label{tab:eq}
@@ -253,7 +267,7 @@ $(\pi,\,\pi)$ & Up   & Folded back, pointing down\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\textwidth]{figures/equilibria_hand.png}
 \caption{The four equilibria $(q_1^*,q_2^*)$ with zero input torque. Link 1 is
@@ -319,7 +333,7 @@ other way, which is the only way the motor can move link 1.
 
 The same steps at the other equilibria give Table~\ref{tab:lin}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Linearised models at the four equilibria.}
 \label{tab:lin}
@@ -358,7 +372,7 @@ $(s^2 I - G)\,Q(s) = b\,T(s)$. Solving this $2\times 2$ system at the upright gi
 The poles (roots of the denominator) are the eigenvalues of $A$. Table~\ref{tab:tf} gives all four; the $(0,\pi)$ result matches the course helper
 document.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Transfer functions from $\tau$ to $q_1$ and $q_2$, and their poles.}
 \label{tab:tf}
@@ -382,6 +396,9 @@ $\dfrac{0.858s^2 - 6.346}{s^4 - 8.403s^2 - 186.8}$ & $\pm 4.301,\ \pm j3.177$\\
 % =====================================================
 \clearpage
 \fancyhead[R]{\small Phase 2: Stability analysis}
+{\centering\fontfamily{pag}\fontsize{40}{48}\bfseries\selectfont PHASE 2\par}
+\vspace{1cm}
+
 \section{Phase 2: Stability analysis}
 
 We find which equilibria are stable, check this with simulations, and test
@@ -403,7 +420,7 @@ No zero cancels a pole (Table~\ref{tab:stab}), so both tests agree.
 % -----------------------------------------------------
 \subsection{Results}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Poles, zeros, and the verdict from each test at every equilibrium.}
 \label{tab:stab}
@@ -420,7 +437,7 @@ $(\pi,\pi)$ & $\pm 4.301,\ \pm j3.177$  & $\pm j5.452$ & $\pm 2.720$  & Unstable
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{figures/pzmaps.png}
 \caption{Poles ($\times$) and zeros ($\circ$, $\square$) at the four equilibria. A pole to the
@@ -443,7 +460,7 @@ $e^{\lambda t}$ then appears as a straight line with slope $\lambda$. The fitted
 slopes match the eigenvalues to within 0.4\% (Table~\ref{tab:growth}), so the linear
 model predicts the speed of the fall correctly.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/growth_rates.png}
 \caption{Distance from each unstable pose after a $10^{-6}$~rad nudge (log scale).
@@ -451,7 +468,7 @@ A straight line means exponential growth; its slope is the growth rate.}
 \label{fig:growth}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Growth rate: eigenvalue against the slope measured in simulation.}
 \label{tab:growth}
@@ -470,7 +487,7 @@ Starting $0.01$~rad away from each unstable equilibrium, the acrobot falls withi
 about 2~s (Figure~\ref{fig:unst}). The linear model (dashed) matches the nonlinear
 one (solid) until the deviation reaches about 0.3--0.5~rad.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/unstable_lin_vs_nonlin.png}
 \caption{Start 0.01~rad from each unstable equilibrium.}
@@ -483,7 +500,7 @@ energy stays constant to within $3\times10^{-11}$~J, and the swing contains exac
 two frequencies, 2.240 and 6.101~rad/s, which are the imaginary parts of the
 eigenvalues.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/hanging_small.png}
 \caption{Hanging position, $q_1(0)=0.05$~rad, no torque.}
@@ -495,7 +512,7 @@ natural frequency, makes the linear model swing more and more (Figure~\ref{fig:r
 so it is not BIBO stable. The real acrobot levels off near 0.7~rad, because a larger
 swing has a slightly different frequency.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/resonance.png}
 \caption{Hanging position pushed at 2.240~rad/s.}
@@ -519,7 +536,7 @@ s^4 + (k n_2 - 42.24)\,s^2 + (186.77 + k n_0) = 0 .
 It has only even powers of $s$, so if $s$ is a pole then so is $-s$. Every stable pole
 has an unstable mirror, so no gain works (Figure~\ref{fig:p}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/p_sweep.png}
 \caption{Largest real part of the closed-loop poles against the gain $k$. It never goes below
@@ -545,6 +562,9 @@ would make it very sensitive to model errors. We therefore measure both angles a
 their velocities, which is the full-state feedback of Phase 3.
 \clearpage
 \fancyhead[R]{\small Phase 3: Control around the equilibria}
+{\centering\fontfamily{pag}\fontsize{40}{48}\bfseries\selectfont PHASE 3\par}
+\vspace{1cm}
+
 \section{Phase 3: Control around the equilibria}
 
 In Phase 2 we saw that feedback from one joint angle cannot hold the acrobot
@@ -592,7 +612,7 @@ We then ran \texttt{p3\_design} in MATLAB. Its output is shown in
 Output~\ref{fig:term_design}, and all the numbers in Tables~\ref{tab:lqr}
 and~\ref{tab:R} are taken from it.
 
-\begin{termout}[H]
+\begin{termout}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/terminal_p3_design.png}
 \caption{MATLAB output of \texttt{p3\_design}. The top part gives
@@ -605,7 +625,7 @@ Table~\ref{tab:lqr} collects the three designs from the top part of this
 output. All closed-loop poles are in the left half-plane,
 so all three controllers are stable.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{LQR designs ($R=1$), from the \texttt{p3\_design} output
 (Output~\ref{fig:term_design}).}
@@ -636,7 +656,7 @@ Its values come from the second part of the \texttt{p3\_design} output
 drop at first, but then they stop at about $K_1\approx-231$~N\,m/rad, no matter
 how large $R$ gets.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Upright LQR with $Q=\mathrm{diag}(10,10,1,1)$ for increasing $R$, from
 the \texttt{p3\_design} output (Output~\ref{fig:term_design}).}
@@ -685,7 +705,7 @@ starts 143° from its target. The torque saturates only for the first 0.21~s.
 At $(\pi,\pi)$, from $(0.3,\ 0.3)$~rad, the peak torque is only 3.2~N\,m. Both
 settle in about 4~s.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/p3_responses.png}
 \caption{Nonlinear closed-loop responses with $|\tau|\le20$~N\,m. Top: angle
@@ -695,7 +715,7 @@ $(\pi,\pi)$ from $(0.3,0.3)$~rad.}
 \label{fig:resp}
 \end{figure}
 
-\begin{termout}[H]
+\begin{termout}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/terminal_p3_response.png}
 \caption{MATLAB output of \texttt{p3\_response}.}
@@ -720,7 +740,7 @@ the first failure. The
 \texttt{p3\_region} output is in Output~\ref{fig:term_region}, and
 Table~\ref{tab:roa} is taken from its first three lines.
 
-\begin{termout}[H]
+\begin{termout}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/terminal_p3_region.png}
 \caption{MATLAB output of \texttt{p3\_region}. The first three lines give
@@ -729,7 +749,7 @@ the shoulder velocity limit.}
 \label{fig:term_region}
 \end{termout}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{How far from each equilibrium the controller still works, with zero
 starting velocity and $|\tau|\le20$~N\,m. From the \texttt{p3\_region} output
@@ -746,7 +766,7 @@ $(\pi,\pi)$ & $\pm\pi$     & 0.57~rad  & 0.63~rad & 1.10~rad\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/p3_roa_angles.png}
 \caption{Starting angle errors from which each controller recovers (green) or
@@ -803,6 +823,9 @@ not from our tuning. This tells us what Phase 4 has to do: bring the acrobot
 very close to the top, slowly, before this controller can catch it.
 \clearpage
 \fancyhead[R]{\small Phase 4: Swing-up}
+{\centering\fontfamily{pag}\fontsize{40}{48}\bfseries\selectfont PHASE 4\par}
+\vspace{1cm}
+
 \section{Phase 4: Swing-up}
 
 This is the last phase. The acrobot starts hanging straight down, and we want
@@ -892,7 +915,7 @@ starting $V$. Every start with $V<50$ recovered, and the first failure was at
 $V = 53.3$ (Output~\ref{fig:term_rho}). We chose $\rho = 10$, which leaves a
 large safety margin.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/p4_rho.png}
 \caption{Outcome of the saturated upright LQR from 4000 random starting states,
@@ -906,7 +929,7 @@ measure the state, compute $H$ and $V$, and pick the torque from either the
 pumping law or the LQR. The torque is then clipped and applied for the next
 step.
 
-\begin{flowchart}[H]
+\begin{flowchart}[htbp]
 \centering
 \includegraphics[width=0.46\textwidth]{figures/flowchart.png}
 \caption{Flowchart of the swing-up controller. It pumps energy until $V<10$,
@@ -940,7 +963,7 @@ $+20$~N\,m, and because $\qd_2>0$ at that moment, this torque adds energy
 ($\dot H = \qd_2\,\tau$) instead of removing it. Once the links slow down, the torque
 comes off the limit and the energy is back at $E_{des}$ within about 0.3~s.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/p4_swingup.png}
 \caption{Swing-up with $k=[20,10,10]$. From top: joint angles ($q_1$ target
@@ -957,7 +980,7 @@ stays up. It keeps swinging through the top, and the closest it gets is
 $V=4.1$. Having the right energy only puts the acrobot on a path that passes
 near the top. Something has to stop it there, and that is the job of the LQR.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/p4_pump_only.png}
 \caption{The same pumping law with the switch to the LQR turned off. The energy
@@ -969,7 +992,7 @@ reaches $E_{des}$ (top), but $q_1$ keeps passing $\pi$ without staying there
 The MATLAB output for the choice of $\rho$ and for both runs is shown in
 Output~\ref{fig:term_rho}.
 
-\begin{termout}[H]
+\begin{termout}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figures/terminal_p4_rho_swingup.png}
 \caption{MATLAB output of \texttt{p4\_rho} and \texttt{p4\_swingup}.}
@@ -995,7 +1018,7 @@ why a stiff elbow spring ($k_1=100$) always fails: it asks for more torque than
 the motor has. A weak pumping term ($k_3=1$) also always fails, because then the
 spring and damper terms fight the swing instead of helping it.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.68\textwidth]{figures/p4_sweep_plot.png}
 \caption{Each point is one of the 18 gain sets: time spent at the torque limit
@@ -1010,7 +1033,7 @@ median of 6.6~s (range 2.5--17.9~s). The faster gains $k=[50,\,5,\,10]$
 switched sooner, after a median of 2.4~s, but failed once in 20. We kept
 $[20,\,10,\,10]$ because it is more reliable.
 
-\begin{termout}[H]
+\begin{termout}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/terminal_p4_sweep.png}
 \caption{MATLAB output of \texttt{p4\_sweep}: the 18 gain sets, and the runs
@@ -1078,4 +1101,16 @@ $U = -14.715\cos q_1 - 9.81\cos(q_1+q_2)$ (Section~1.3).
 \includegraphics[width=0.8\textwidth]{figures/appendix_page3.png}
 \end{center}
 
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\node[opacity=0.25,inner sep=0] at (current page.center)
+  {\includegraphics[width=\paperwidth]{cover/background.png}};
+\end{tikzpicture}
+\begin{center}
+\vspace*{2cm}
+{\fontfamily{pag}\fontsize{48}{56}\bfseries\selectfont THE END\par}
+\vspace{1.5cm}
+\includegraphics[width=0.85\textwidth]{cover/the_end.png}
+\end{center}
 \end{document}

@@ -99,3 +99,13 @@ latexmk -pdf Acrobot_Final_Report.tex
 ```
 
 In the combined report, figures, tables, Outputs and equations are numbered through the whole document (Phase 4's Outputs continue from Phase 3's).
+
+## Combined report layout (30 Nov 2026)
+
+These changes are made by `build_final.py`, so they only affect the combined report; the phase reports are unchanged.
+
+- New cover page: "SYSTEMS THINKING COURSE PROJECT 2026" in Avant Garde, then "Self-Balancing Acrobot", the names and roll numbers, and a meme, on a faded floral background (`final_report/cover/`). The subject code, IIIT Hyderabad and the date were removed from the cover.
+- Each phase opens on a new page with a large "PHASE n" heading above its first section.
+- The top-left page header reads "Self-Balancing Acrobot".
+- In the combined report, figures, tables, Outputs and the flowchart use `[htbp]` instead of `[H]`, so pages are not left half empty. Only the pages just before a new phase or the Conclusion can be part-empty.
+- A last "THE END" page with the same background as the cover and a picture.
