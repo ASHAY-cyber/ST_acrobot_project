@@ -8,7 +8,7 @@ Modelling, analysis and control of the Acrobot, a two-link pendulum with a motor
 
 | Folder | What's inside |
 |---|---|
-| `final_report/` | Final-report parts, one folder per phase (`phase1/` to `phase4/`), to be combined later. Read `final_report/CHANGES.md` before editing |
+| `final_report/` | **Final report**: `Acrobot_Final_Report.pdf` (all four phases in one document), built from the phase reports in `phase1/` to `phase4/`. Read `final_report/CHANGES.md` before editing |
 | `report/` | Earlier full report covering Phases 1–4 (PDF and Word) |
 | `code/` | MATLAB code that regenerates every number and figure in the report; see `code/README.md` |
 | `phase1/` | Phase 1 modelling report as submitted (PDF and LaTeX source) |
@@ -29,7 +29,17 @@ cd phase1
 pdflatex Acrobot_Phase1_Report.tex
 ```
 
-## Building the final-report parts
+## Building the final report
+
+Edit the phase reports, then combine and build:
+
+```
+cd final_report
+python3 build_final.py
+latexmk -pdf Acrobot_Final_Report.tex
+```
+
+A single phase can still be built on its own, for example:
 
 ```
 cd final_report/phase1
