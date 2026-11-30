@@ -11,15 +11,13 @@ Team: Ashay Tiwari (2025102037), Ridhim Mittal (2025102075), Aditya Narayan Gaur
 
 ## How to run
 
-Open MATLAB in the `code` folder and run, in this order:
+Open MATLAB in the `code` folder and run:
 
 ```matlab
-run_all      % Phase 2: stability analysis            (about 1 min)
-run_phase3   % Phase 3: LQR control around equilibria (a few min)
-run_phase4   % Phase 4: swing-up                      (1-2 min)
+run_all
 ```
 
-Each script prints its results to the Command Window and saves its figures to `figures/`. `run_phase3` and `run_phase4` also write `p3_gains.mat` and `p4_lqr.mat`, which later scripts read.
+This runs Phase 2, Phase 3 and Phase 4 in order. Each script prints its results to the Command Window and saves its figures to `figures/`. `p3_design` writes `p3_gains.mat` (read by `p3_response` and `p3_region`) and `p4_rho` writes `p4_lqr.mat` (read by `p4_swingup` and `p4_sweep`), so the order matters.
 
 ## Files
 
@@ -28,11 +26,9 @@ Each script prints its results to the Command Window and saves its figures to `f
 | `params.m` | Physical constants and the four torque-free equilibria |
 | `acrobot_M.m` | Inertia matrix M(q) |
 | `acrobot_dyn.m` | Full nonlinear dynamics dx/dt = f(x, τ), torque clipped to ±20 N·m |
-| `acrobot_energy.m` | Total energy (kinetic + potential) |
-| `linearize_eq.m` | Linear model (A, B) about an equilibrium |
-| `joint_tfs.m` | Transfer functions τ → q1 and τ → q2 |
+| `linearize_eq.m` | Linear model (A, B) about an equilibrium, and the transfer functions τ → q1 and τ → q2 |
 | `p2_stability.m` | Phase 2: eigenvalues, controllability/observability ranks, poles and zeros, verdicts |
-| `p2_simulations.m` | Phase 2: nonlinear simulations (growth rates, hanging oscillation, resonance) |
+| `p2_simulations.m` | Phase 2: nonlinear simulations (growth rates, hanging oscillation, resonance); contains the energy function |
 | `p2_single_output.m` | Phase 2: single-angle P and PD feedback at the upright (root loci, sweeps, Routh test) |
 | `angle_err.m` | State error x − x* with angles wrapped to (−π, π] |
 | `closed_loop_batch.m` | Many saturated closed-loop runs at once (RK4, 1 ms step) |
@@ -43,7 +39,7 @@ Each script prints its results to the Command Window and saves its figures to `f
 | `p4_rho.m` | Phase 4: handover threshold for the upright LQR |
 | `p4_swingup.m` | Phase 4: swing-up run and pumping-only run |
 | `p4_sweep.m` | Phase 4: gain sweep and robustness to the starting state |
-| `run_all.m`, `run_phase3.m`, `run_phase4.m` | Run each phase's scripts in order |
+| `run_all.m` | Runs every phase's scripts in order |
 
 ## Expected results
 

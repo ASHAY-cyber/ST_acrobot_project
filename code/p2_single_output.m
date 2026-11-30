@@ -1,8 +1,7 @@
 P = params();
 if ~exist('figures', 'dir'), mkdir('figures'); end
 
-[A, B]   = linearize_eq(pi, 0, P);
-[G1, G2] = joint_tfs(A, B);
+[A, B, G1, G2] = linearize_eq(pi, 0, P);
 G    = {G1, G2};
 name = {'q_1', 'q_2'};
 
