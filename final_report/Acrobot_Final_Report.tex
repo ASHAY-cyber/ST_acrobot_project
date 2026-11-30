@@ -1,0 +1,293 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- look ----------
+\definecolor{linkred}{RGB}{140,45,45}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Analysis and Control of the Acrobot}
+\fancyhead[R]{\small EC5.202 Systems Thinking}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{nosep,leftmargin=1.5em}
+% keep tables and matrices compact inside the double-spaced text
+\AtBeginEnvironment{table}{\setstretch{1.25}}
+\AtBeginEnvironment{bmatrix}{\renewcommand{\arraystretch}{0.72}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% short-hands
+\newcommand{\qd}{\dot q}
+\newcommand{\qdd}{\ddot q}
+
+\begin{document}
+
+% ---------- title ----------
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{3cm}
+{\LARGE\bfseries Analysis and Control of the Acrobot\par}
+\vspace{0.8cm}
+{\large Systems Thinking (EC5.202) \textperiodcentered\ Project Report\par}
+\vspace{2cm}
+\begin{tabular}{ll}
+Ashay Tiwari & 2025102037\\
+Ridhim Mittal & 2025102075\\
+Aditya Narayan Gaur & 2025102104\\
+Mohammad Dhilawala & 2025112002\\
+\end{tabular}
+\vfill
+{\large IIIT Hyderabad\par}
+\vspace{0.3cm}
+{\large November 2026\par}
+\vspace*{2cm}
+\end{titlepage}
+
+\doublespacing
+
+% =====================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+The acrobot is a two-link pendulum that hangs from a fixed pivot. The top joint
+(the shoulder) turns freely and has no motor. The joint between the two links
+(the elbow) has a motor that applies a torque $\tau$.
+
+With two joints and only one motor, the acrobot is underactuated: link 1 can only
+be moved indirectly, through the reaction to the elbow torque.
+
+Our goal is to start with the acrobot hanging straight down, swing it up, and
+balance it upright using only the elbow motor. We do this in four phases
+(Table~\ref{tab:phases}).
+
+\begin{table}[H]
+\centering
+\caption{Phases of the project.}
+\label{tab:phases}
+\begin{tabularx}{0.92\textwidth}{@{}lL@{}}
+\toprule
+Phase & What we do\\
+\midrule
+1. Modelling & Write the equations of motion, find the equilibria, linearise around
+each one, and find the transfer functions from $\tau$ to each joint angle\\
+2. Stability & Decide which equilibria are stable, and check whether one measured
+joint angle is enough to stabilise the upright position\\
+3. Control & Design controllers that hold the acrobot at the upright and at one
+other equilibrium, and find how far from equilibrium each still works\\
+4. Swing-up & Bring the acrobot from hanging to upright and hold it there\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================
+\section{Phase 1: Modelling}
+
+This phase covers the equations of motion, the equilibria, and the linearised
+model and transfer functions about each equilibrium.
+
+% -----------------------------------------------------
+\subsection{The system}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.38\textwidth]{figures/acrobot_angles.png}
+\caption{The acrobot, from the project handout, with the joint angles marked as
+$q_1$ and $q_2$.}
+\label{fig:acrobot}
+\end{figure}
+
+We describe the pose of the acrobot with two angles (Figure~\ref{fig:acrobot}):
+\begin{itemize}
+  \item $q_1$ is the angle of link 1, measured from the downward vertical.
+  \item $q_2$ is the angle of link 2 relative to link 1, not relative to the
+  vertical. The absolute angle of link 2 is therefore $q_1+q_2$.
+\end{itemize}
+So $q_2=0$ means the two links are in line. Both links are uniform rods, so each
+centre of mass is at the middle of its link. The parameters are listed in
+Table~\ref{tab:params}.
+
+\begin{table}[H]
+\centering
+\caption{Parameters of the acrobot.}
+\label{tab:params}
+\begin{tabular}{@{}llr@{}}
+\toprule
+$m_1,\ m_2$ & Link masses & 1 kg each\\
+$\ell_1,\ \ell_2$ & Link lengths & 1 m, 2 m\\
+$\ell_{c1},\ \ell_{c2}$ & Distance from each joint to its link's centre of mass & 0.5 m, 1 m\\
+$I_1,\ I_2$ & Moment of inertia of each link about its centre of mass & 0.083, 0.33 kg\,m$^2$\\
+$g$ & Gravitational acceleration & 9.81 m/s$^2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -----------------------------------------------------
+\subsection{State variables}
+
+The equations of motion are second order, so the state needs both joint angles and
+both joint velocities:
+\begin{equation}
+x = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{bmatrix}
+  = \begin{bmatrix} q_1 \\ q_2 \\ \qd_1 \\ \qd_2 \end{bmatrix}.
+\end{equation}
+The input is $u=\tau$ and the outputs are $q_1$ and $q_2$.
+
+% -----------------------------------------------------
+\subsection{Energy and the Lagrangian}
+
+Taking heights from the shoulder, the potential energy is
+\begin{equation}
+\begin{aligned}
+U &= -m_1 g\,\ell_{c1}\cos q_1 - m_2 g\big(\ell_1\cos q_1 + \ell_{c2}\cos(q_1+q_2)\big)\\
+  &= -14.715\cos q_1 - 9.81\cos(q_1+q_2).
+\end{aligned}
+\end{equation}
+The kinetic energy of both links (motion of each centre of mass plus rotation of
+each link) is quadratic in the joint velocities, and can be written with the
+inertia matrix $M(q)$ of Section~\ref{sec:eom}:
+\begin{equation}
+T = \tfrac12\,\qd^{T} M(q)\,\qd .
+\end{equation}
+The Lagrangian is $L = T - U$:
+\begin{equation}
+L = \tfrac12\,\qd^{T} M(q)\,\qd + 14.715\cos q_1 + 9.81\cos(q_1+q_2).
+\end{equation}
+
+% -----------------------------------------------------
+\subsection{Equations of motion}
+\label{sec:eom}
+
+The Lagrangian gives the equations of motion in the standard two-link form:
+\begin{equation}
+M(q)\,\qdd + C(q,\qd)\,\qd = \tau_g(q) + B\,\tau .
+\label{eq:eom}
+\end{equation}
+Here $M(q)$ is the inertia matrix, $C(q,\qd)\qd$ contains the centrifugal and
+Coriolis terms, $\tau_g(q) = -\partial U/\partial q$ is the gravity torque, and
+$B=[0\ \ 1]^T$ because the motor acts only at the elbow. With our parameter values
+these terms are:
+\begin{gather}
+M(q) = \begin{bmatrix} 2.663 + 2\cos q_2 & 1.33 + \cos q_2 \\
+                       1.33 + \cos q_2 & 1.33 \end{bmatrix}, \\[4pt]
+C(q,\qd)\,\qd = \begin{bmatrix} -\sin q_2\,(2\qd_1\qd_2 + \qd_2^{2}) \\
+                                 \sin q_2\,\qd_1^{2} \end{bmatrix}, \\[4pt]
+\tau_g(q) = -\begin{bmatrix} 14.715\sin q_1 + 9.81\sin(q_1+q_2) \\
+                             9.81\sin(q_1+q_2) \end{bmatrix},
+\qquad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.
+\end{gather}
+The determinant of $M(q)$ is
+\begin{equation}
+\det M = (2.663 + 2\cos q_2)(1.33) - (1.33 + \cos q_2)^2
+       = 1.7729 - \cos^2 q_2 \;\ge\; 0.7729 > 0 .
+\end{equation}
+Since $\cos^2 q_2 \le 1$, $\det M>0$ for every pose, so $M(q)$ can always be
+inverted and the state equation is
+\begin{equation}
+\dot x = f(x,\tau) = \begin{bmatrix} \qd_1 \\ \qd_2 \\
+  M(q)^{-1}\big(\tau_g(q) + B\tau - C(q,\qd)\,\qd\big) \end{bmatrix}.
+\end{equation}
+
+% -----------------------------------------------------
+\subsection{Equilibria}
+
+At an equilibrium $\qd^{*}=0$ and $\qdd^{*}=0$, so the inertia and velocity terms
+of \eqref{eq:eom} vanish:
+\begin{equation}
+M(q^*)\cdot 0 + C(q^*,0)\cdot 0 = \tau_g(q^*) + B\tau^*
+\quad\Longrightarrow\quad \tau_g(q^*) + B\tau^* = 0 .
+\end{equation}
+With $\tau^*=0$ the two rows are
+\begin{align}
+\text{Row 1 (shoulder):}&\quad -14.715\sin q_1 - 9.81\sin(q_1+q_2) = 0,\\
+\text{Row 2 (elbow):}&\quad -9.81\sin(q_1+q_2) = 0 .
+\end{align}
+Row 2 gives $\sin(q_1+q_2)=0$. Substituting this into row 1 leaves $\sin q_1 = 0$.
+A sine is zero only at $0$ or $\pi$, so
+\begin{equation}
+q_1^* \in \{0,\pi\}, \qquad q_1^*+q_2^* \in \{0,\pi\}
+\quad\Longrightarrow\quad q_2^* \in \{0,\pi\}.
+\end{equation}
+Angles that differ by $2\pi$ give the same pose, so there are four equilibria, all
+with $\qd^*=0$ and $\tau^*=0$ (Table~\ref{tab:eq} and Figure~\ref{fig:eq}).
+
+\begin{table}[H]
+\centering
+\caption{The four equilibria with zero input torque.}
+\label{tab:eq}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$(q_1^*,\,q_2^*)$ & Link 1 & Link 2\\
+\midrule
+$(0,\,0)$     & Down & Down, in line with link 1 (hanging)\\
+$(0,\,\pi)$   & Down & Folded back, pointing up\\
+$(\pi,\,0)$   & Up   & Up, in line with link 1 (upright)\\
+$(\pi,\,\pi)$ & Up   & Folded back, pointing down\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=1.2cm,
+  lnk/.style={line width=3.2pt,linkred,line cap=round},
+  l1/.style={line width=3.2pt,black!65,line cap=round},
+  jt/.style={circle,fill=black,inner sep=1.5pt},
+  pv/.style={circle,draw=black,fill=white,line width=0.8pt,inner sep=2pt}]
+  % link 1 is dark grey, link 2 is red; folded link 2 is drawn slightly to the side
+  % (0,0) hanging
+  \draw[l1] (0,0) -- (0,-0.8); \draw[lnk] (0,-0.8) -- (0,-2.4);
+  \node[pv] at (0,0) {}; \node[jt] at (0,-0.8) {};
+  % (0,pi)
+  \draw[l1] (3.6,0) -- (3.6,-0.8); \draw[lnk] (3.72,-0.8) -- (3.72,0.8);
+  \draw[thin] (3.6,-0.8) -- (3.72,-0.8);
+  \node[pv] at (3.6,0) {}; \node[jt] at (3.66,-0.8) {};
+  % (pi,0) upright
+  \draw[l1] (7.2,0) -- (7.2,0.8); \draw[lnk] (7.2,0.8) -- (7.2,2.4);
+  \node[pv] at (7.2,0) {}; \node[jt] at (7.2,0.8) {};
+  % (pi,pi)
+  \draw[l1] (10.8,0) -- (10.8,0.8); \draw[lnk] (10.92,0.8) -- (10.92,-0.8);
+  \draw[thin] (10.8,0.8) -- (10.92,0.8);
+  \node[pv] at (10.8,0) {}; \node[jt] at (10.86,0.8) {};
+  % labels
+  \foreach \x/\a/\b in {0/{(0,\,0)}/Hanging, 3.6/{(0,\,\pi)}/Link 2 inverted,
+                        7.2/{(\pi,\,0)}/Upright, 10.8/{(\pi,\,\pi)}/Link 1 inverted}{
+    \node at (\x,-3.0) {$\a$};
+    \node[font=\small] at (\x,-3.5) {\b};
+  }
+\end{tikzpicture}
+\caption{The four equilibria $(q_1^*,q_2^*)$ with zero input torque. Link 1 (grey)
+is 1~m long and link 2 (red) is 2~m long. The open circle is the shoulder pivot
+and the dot is the elbow. Where link 2 folds back over link 1 it is drawn slightly
+to the side so both links are visible.}
+\label{fig:eq}
+\end{figure}
+
+Row 1 says gravity must give zero torque about the shoulder, since it has no
+motor. This holds only when the combined centre of mass of the two links is
+directly above or below the shoulder, as in all four poses.
+
+\end{document}
