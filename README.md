@@ -6,11 +6,24 @@ Modelling, analysis and control of the Acrobot, a two-link pendulum with a motor
 
 ## Contents
 
-| Folder | Phase | What's inside |
-|---|---|---|
-| `phase1/` | Modelling | Report (PDF + LaTeX source): equilibria, linearised state-space models, transfer functions |
+| Folder | What's inside |
+|---|---|
+| `report/` | Full report covering Phases 1–4 (PDF and Word) |
+| `code/` | MATLAB code that regenerates every number and figure in the report; see `code/README.md` |
+| `phase1/` | Phase 1 modelling report as submitted (PDF and LaTeX source) |
+| `course_material/` | Project handout and the Phase 1 helper (nonlinear model) |
 
-## Building the report
+## Running the code
+
+Requires MATLAB R2020a or newer with the Control System Toolbox. From the `code` folder:
+
+```matlab
+run_all      % Phase 2: stability analysis
+run_phase3   % Phase 3: LQR control around equilibria
+run_phase4   % Phase 4: swing-up
+```
+
+## Building the Phase 1 report
 
 ```
 cd phase1

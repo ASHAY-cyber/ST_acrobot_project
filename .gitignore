@@ -5,3 +5,7 @@
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+# MATLAB outputs written by the scripts
+*.mat
+*.asv
