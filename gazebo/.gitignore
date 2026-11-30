@@ -1,0 +1,5 @@
+build/
+install/
+log/
+results/*.launch.log
+results/*/log.csv

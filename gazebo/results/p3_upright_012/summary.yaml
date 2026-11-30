@@ -1,0 +1,18 @@
+scenario: p3_upright_012
+title: 'Phase 3: upright (pi,0), start 0.12 rad off'
+controller: lqr
+equilibrium:
+- 3.1416
+- 0.0
+start:
+- 3.2616
+- 0.0
+sim_time: 6.0
+expected: fall
+final_state_error: 44.5
+held_equilibrium: false
+PASS: true
+matlab_result: falls (outside the 0.089 rad region)
+peak_torque: 20.0
+time_at_torque_limit_s: 5.17
+control_rate_hz: 1000.0

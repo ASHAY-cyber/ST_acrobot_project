@@ -1,0 +1,30 @@
+# Acrobot model and controller, from the ST_acrobot_project code
+# (code/params.m, p4_rho.m, p4_swingup.m). The launch file builds the Gazebo
+# world from the `acrobot` block, and the controller uses the same numbers.
+
+acrobot:
+  m1: 1.0          # kg
+  m2: 1.0          # kg
+  l1: 1.0          # m, shoulder -> elbow
+  l2: 2.0          # m
+  lc1: 0.5         # m, shoulder -> link 1 COM (l1/2)
+  lc2: 1.0         # m, elbow -> link 2 COM (l2/2)
+  I1: 0.083        # kg m^2, link 1 inertia about its COM
+  I2: 0.33         # kg m^2, link 2 inertia about its COM
+  g: 9.81          # m/s^2
+  b1: 0.0          # N m s, shoulder damping (the project model has none)
+  b2: 0.0          # N m s, elbow damping
+
+controller:
+  mode: swingup            # swingup (Phase 4 pump + LQR), pump (pumping only), off
+  gains: [20.0, 10.0, 10.0]   # k1, k2, k3 (Phase 4)
+  rho: 10.0                # hand over to the LQR when V = e'Se < rho (p4_rho.m)
+  Q: [10.0, 10.0, 1.0, 1.0]   # LQR weights (Phase 3)
+  R: 1.0
+  tau_max: 20.0            # N m, elbow torque limit (also Gazebo's joint effort limit)
+  kick_torque: 0.5         # N m; Gazebo starts exactly at rest, the MATLAB runs start at q1 = 1e-3
+  kick_duration: 0.05      # s
+
+simulation:
+  pivot_height: 3.5        # m, must exceed l1 + l2
+  physics_step: 0.001      # s
