@@ -257,6 +257,16 @@ elbow. Where link 2 folds back over link 1 it is drawn beside it.}
 Physically, row 1 says gravity must give zero torque about the unpowered shoulder,
 so the combined centre of mass must be directly above or below it.
 
+With a constant torque $\tau^*\neq 0$ there are more equilibria. Row 2 just gives the
+torque needed, $\tau^* = 9.81\sin(q_1^*+q_2^*)$, while row 1 still needs
+\begin{equation}
+\sin(q_1^*+q_2^*) = -1.5\sin q_1^*,
+\end{equation}
+which has a solution whenever $|\sin q_1^*| \le 2/3$. So there is a continuous family
+of equilibria, each held with $|\tau^*| = 14.715\,|\sin q_1^*| \le 9.81$~N\,m, within
+the 20~N\,m limit. We linearise about the four torque-free equilibria, which the
+later phases use.
+
 % -----------------------------------------------------
 \subsection{Linearisation}
 \label{sec:lin}

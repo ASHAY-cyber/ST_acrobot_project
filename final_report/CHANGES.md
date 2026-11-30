@@ -39,7 +39,7 @@ Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. O
 6. **Lagrangian.** Keep it short. Show the potential energy U, then T = ½ q̇ᵀ M(q) q̇, then L = T − U. Do not derive centre-of-mass positions or velocities, and do not write out the Euler–Lagrange equation.
 7. **Equations of motion.** Write M(q), C(q, q̇)q̇, τg(q) and B only with the numbers substituted (no long symbolic forms). Show det M = 1.7729 − cos² q₂ ≥ 0.7729 > 0.
 8. **Figures and appendix.** Figure 2 (the four equilibria) is Mohammad's own drawing, with link 2 drawn twice as long as link 1. Appendix A holds his handwritten working for M, det M and the linearisation at the upright; the text points to it.
-9. **Equilibria.** Only the four zero-torque equilibria, (0,0), (0,π), (π,0) and (π,π), with a table and a figure. The constant-torque family (any pose with |sin q₁| ≤ 2/3 can be held with torque) is deliberately left out for now. The handout says "find every equilibrium", so the team still needs to decide whether to add one short paragraph on it.
+9. **Equilibria.** The four zero-torque equilibria (0,0), (0,π), (π,0) and (π,π) get a table and a figure. A short paragraph then covers the constant-torque family (|sin q₁| ≤ 2/3, |τ*| ≤ 9.81 N·m), because the handout says "find every equilibrium". Only the four torque-free ones are linearised.
 
 ## Style rules
 
@@ -61,9 +61,10 @@ Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. O
 
 ## Phase 2 (stability)
 
-- Keep it plot-led: short text, every claim tied to a table or figure.
-- 2.1: the two tests (eigenvalues of A, and poles for BIBO), and why they agree (no zero cancels a pole).
-- 2.2: one table of poles, zeros and verdict, plus the pole-zero maps. Only (0, 0) is stable, and only marginally.
-- 2.3: nonlinear simulations with `ode45` (RelTol 1e-10, AbsTol 1e-12): growth rates within 0.4 %, linear vs nonlinear from 0.01 rad, hanging at 0.05 rad and 1 rad (energy conserved, FFT peaks at 2.240 and 6.101 rad/s), and resonance at 2.240 rad/s.
-- 2.4: at the upright, P feedback fails because the closed-loop polynomial has only even powers (best case k ≈ −14.7 on q₁ is only marginal). PD fails because n₂ and n₀ have opposite signs (Routh). The reason is a right-half-plane zero (2.052 / 2.293) next to the unstable pole 2.240. This leads to full-state feedback in Phase 3.
-
+- Keep it plot-led and simple: short text, four plots only, and no solver jargon (say "we simulate in MATLAB", not ode45 and tolerances).
+- 2.1: eigenvalues of A = transfer-function poles. Positive real part means unstable; ±jω means it swings forever (marginal), but it is not BIBO stable (resonance). No zero cancels a pole, so the two tests agree.
+- 2.2: one table of poles, zeros and two verdicts (state space and BIBO). Only (0, 0) is stable, and only marginally; no equilibrium is BIBO stable.
+- 2.3: four plots: the growth-rate check on a log scale (slopes match the eigenvalues within 0.4 %, with a table), the fall from 0.01 rad (linear vs nonlinear), hanging from 0.05 rad (angles only), and resonance at 2.240 rad/s.
+- 2.4: P fails because the closed loop has only even powers of s (one sweep plot). PD fails because n₂ and n₀ have opposite signs. The cause is a right-half-plane zero (2.052 / 2.293) next to the unstable pole 2.240, which leads to full-state feedback in Phase 3. One sentence notes that an observer-based controller could work in principle (each angle alone is observable), but it would be very sensitive.
+- 2.2 also shows the pole-zero maps, kept because they are easy to explain.
+- Removed on purpose, to keep it simple: the energy/FFT panels, the 1 rad hanging run, the root loci, and the PD heat map. The originals are in `code/figures/` if needed.
