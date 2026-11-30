@@ -101,8 +101,7 @@ fprintf('FFT peaks: %s rad/s\n', mat2str(wpk', 4));
 fprintf('linear model frequencies: %s rad/s\n', mat2str(wlin', 4));
 fprintf('FFT resolution = %.3f rad/s\n', 2*pi/(N*dt));
 
-figure('Name', '(0,0) small nudge', 'Position', [100 100 1200 700]);
-subplot(2, 2, [1 2]);
+figure('Name', '(0,0) small nudge', 'Position', [100 100 1200 360]);
 m = t <= 15;
 plot(t(m), X(m,1), 'b', 'LineWidth', 1.5);
 hold on;
@@ -114,57 +113,7 @@ xlabel('t [s]');
 ylabel('angle [rad]');
 title('(0,0): start q1 = 0.05 rad, no torque');
 legend('q1 nonlinear', 'q2 nonlinear', 'q1 linear', 'q2 linear');
-
-subplot(2, 2, 3);
-plot(t, H - H(1), 'k');
-grid on;
-xlabel('t [s]');
-ylabel('H(t) - H(0) [J]');
-title('Energy is conserved');
-
-subplot(2, 2, 4);
-plot(w, Y, 'k');
-hold on;
-for i = 1:length(wlin)
-    xline(wlin(i), 'r--', sprintf('%.3f', wlin(i)));
-end
-grid on;
-xlim([0 10]);
-xlabel('omega [rad/s]');
-ylabel('|FFT(q1)|');
-title('Frequencies in q1 vs linear model');
 exportgraphics(gcf, 'figures/p2_hanging_small.png', 'Resolution', 200);
-
-
-t = (0:0.01:30)';
-x0 = [1.0; 0; 0; 0];
-[~, X] = ode45(free, t, x0, opts);
-[~, XL] = ode45(@(t, x) A0*x, t, x0, opts);
-H = acrobot_energy(X, P);
-
-fprintf('\n(0,0) large nudge, q1 = 1 rad\n');
-fprintf('max |q1| = %.3f, max |q2| = %.3f, energy drift = %.2e J\n', max(abs(X(:,1))), max(abs(X(:,2))), max(abs(H - H(1))));
-
-figure('Name', '(0,0) large nudge', 'Position', [100 100 1200 450]);
-subplot(1, 2, 1);
-plot(t, X(:,1), 'b', 'LineWidth', 1.2);
-hold on;
-plot(t, X(:,2), 'r', 'LineWidth', 1.2);
-plot(t, XL(:,1), 'b:');
-plot(t, XL(:,2), 'r:');
-grid on;
-xlabel('t [s]');
-ylabel('angle [rad]');
-title('(0,0): start q1 = 1 rad');
-legend('q1 nonlinear', 'q2 nonlinear', 'q1 linear', 'q2 linear');
-
-subplot(1, 2, 2);
-plot(t, H - H(1), 'k');
-grid on;
-xlabel('t [s]');
-ylabel('H(t) - H(0) [J]');
-title('Energy still conserved');
-exportgraphics(gcf, 'figures/p2_hanging_large.png', 'Resolution', 200);
 
 
 wr = wlin(1);

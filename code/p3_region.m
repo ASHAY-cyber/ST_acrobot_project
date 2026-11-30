@@ -83,12 +83,4 @@ vmax = g3(c+j);
 fprintf('\nUpright, shoulder angle + shoulder velocity: works for %.1f%% of the grid\n', 100*mean(ok(:)));
 fprintf('with zero angle error: |shoulder velocity| <= %.2f rad/s\n', vmax);
 
-figure('Name', 'Upright, angle-velocity', 'Position', [100 100 520 430]);
-imagesc(g1, g3, ok');
-axis xy;
-colormap([0.85 0.3 0.3; 0.3 0.7 0.4]);
-xlabel('q1 error at start [rad]');
-ylabel('initial shoulder velocity [rad/s]');
-title('(\pi,0): recovers (green) from shoulder angle + velocity');
-exportgraphics(gcf, 'figures/p3_roa_upright_velocity.png', 'Resolution', 200);
-fprintf('Saved figures/p3_roa_angles.png and p3_roa_upright_velocity.png\n');
+fprintf('Saved figures/p3_roa_angles.png\n');

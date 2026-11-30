@@ -1,13 +1,13 @@
 # Acrobot: analysis and control (Systems Thinking EC5.202)
 
-MATLAB code for the acrobot project: a two-link pendulum with a motor at the elbow and none at the shoulder. It regenerates every number and figure in the report (`Acrobot_Report.pdf`).
+MATLAB code for the acrobot project: a two-link pendulum with a motor at the elbow and none at the shoulder. It regenerates every number and figure in the phase reports in `final_report/`.
 
 Team: Ashay Tiwari (2025102037), Ridhim Mittal (2025102075), Aditya Narayan Gaur (2025102104), Mohammad Dhilawala (2025112002).
 
 ## Requirements
 
 - MATLAB R2020a or newer (uses `exportgraphics`, `xline`/`yline`, local functions in scripts)
-- Control System Toolbox (`ss`, `tf`, `pole`, `zero`, `ctrb`, `obsv`, `rlocus`, `lqr`)
+- Control System Toolbox (`ss`, `tf`, `pole`, `zero`, `ctrb`, `obsv`, `lqr`)
 
 ## How to run
 
@@ -28,13 +28,13 @@ This runs Phase 2, Phase 3 and Phase 4 in order. Each script prints its results 
 | `acrobot_dyn.m` | Full nonlinear dynamics dx/dt = f(x, τ), torque clipped to ±20 N·m |
 | `linearize_eq.m` | Linear model (A, B) about an equilibrium, and the transfer functions τ → q1 and τ → q2 |
 | `p2_stability.m` | Phase 2: eigenvalues, controllability/observability ranks, poles and zeros, verdicts |
-| `p2_simulations.m` | Phase 2: nonlinear simulations (growth rates, hanging oscillation, resonance); contains the energy function |
-| `p2_single_output.m` | Phase 2: single-angle P and PD feedback at the upright (root loci, sweeps, Routh test) |
+| `p2_simulations.m` | Phase 2: nonlinear simulations (growth rates, linear vs nonlinear, hanging oscillation with its energy drift and frequencies, resonance); contains the energy function |
+| `p2_single_output.m` | Phase 2: single-angle feedback at the upright (P-gain sweep, Routh test for PD) |
 | `angle_err.m` | State error x − x* with angles wrapped to (−π, π] |
 | `closed_loop_batch.m` | Many saturated closed-loop runs at once (RK4, 1 ms step) |
 | `p3_design.m` | Phase 3: LQR gains and closed-loop poles at (π,0), (0,π), (π,π); effect of R |
 | `p3_response.m` | Phase 3: nonlinear closed-loop responses with the 20 N·m torque limit |
-| `p3_region.m` | Phase 3: how far from each equilibrium the controller still works |
+| `p3_region.m` | Phase 3: how far from each equilibrium the controller still works, the effect of R, and the shoulder-velocity limit |
 | `swingup_batch.m` | Phase 4: energy-pumping law, LQR handover and simulation |
 | `p4_rho.m` | Phase 4: handover threshold for the upright LQR |
 | `p4_swingup.m` | Phase 4: swing-up run and pumping-only run |
@@ -53,13 +53,13 @@ Phase 2
 | (π,π) | ±4.301, ±3.177j | unstable |
 
 - Fitted growth rates (nonlinear): 3.166, 6.108, 4.310 for (0,π), (π,0), (π,π)
-- Upright: P control never stable; PD impossible (Routh); best PD grid values +0.96 (q1), +2.29 (q2)
+- Upright: P control never stable (best case only marginal, near k ≈ −14.7 with q1); PD impossible (Routh: n2 and n0 have opposite signs)
 
 Phase 3 (LQR, R = 1)
 
 | Equilibrium | K | Works in every direction up to |
 |---|---|---|
-| (π,0) | [−266.1 −107.3 −115.0 −54.3] | 0.089 rad |
+| (π,0) | [−266.1 −107.3 −115.0 −54.3] | 0.089 rad (shoulder velocity alone: 0.10 rad/s) |
 | (0,π) | [6.3 53.7 6.3 14.5] | almost the whole ±π grid |
 | (π,π) | [−55.8 45.2 −15.2 5.9] | 0.57 rad |
 
@@ -70,3 +70,21 @@ Phase 4 (gains k = [20 10 10], handover at V < 10)
 - Chosen gains succeed from 20/20 random small starts
 
 Random starts in `p4_rho.m` and `p4_sweep.m` use fixed seeds, so repeated runs give the same numbers.
+
+## Figures
+
+The scripts make exactly the plots used in the phase reports. Some have different file names in the reports:
+
+| Code (`figures/`) | Report |
+|---|---|
+| `p2_pzmaps.png` | `final_report/phase2/figures/pzmaps.png` |
+| `p2_unstable_growth.png` | `final_report/phase2/figures/growth_rates.png` |
+| `p2_unstable_lin_vs_nonlin.png` | `final_report/phase2/figures/unstable_lin_vs_nonlin.png` |
+| `p2_hanging_small.png` | `final_report/phase2/figures/hanging_small.png` |
+| `p2_hanging_resonance.png` | `final_report/phase2/figures/resonance.png` |
+| `p2_P_sweep.png` | `final_report/phase2/figures/p_sweep.png` |
+| `p3_responses.png`, `p3_roa_angles.png` | same names in `final_report/phase3/figures/` |
+| `p4_rho.png`, `p4_swingup.png`, `p4_pump_only.png` | same names in `final_report/phase4/figures/` |
+| `p4_sweep.png` | `final_report/phase4/figures/p4_sweep_plot.png` |
+
+The MATLAB Command Window screenshots in the reports (`terminal_*.png`, shown as Outputs) were taken from an earlier run. Re-running `run_all` gives the same results, with two printed lines worded differently: `p3_design` now prints the computed minimum gain (231 N·m/rad instead of the old fixed 232), and `p3_region` no longer mentions the removed velocity plot. Retake Phase 3 Outputs 1 and 3 if they should match the code exactly.
