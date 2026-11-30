@@ -177,14 +177,13 @@ acrobot to the upright position. After that, $V$ keeps falling until it is about
 $10^{-20}$ at 20~s and the torque goes to zero. The torque was at its limit for
 9\% of the run.
 
-The energy plot has two short spikes, near 3.7~s and 6.1~s, up to about 50~J.
-Both happen when link 1 swings through the bottom fast, at about 8--9~rad/s,
-while the energy is already above $E_{des}$. The pumping term
-$k_3\,\qd_1\,(H-E_{des})$ then becomes very large, and Equation~\eqref{eq:tau}
-asks for about 1500~N\,m. The motor stays at $+20$~N\,m, and while $\qd_2>0$ this
-adds energy through $\dot H = \qd_2\,\tau$, even though there is already too much.
-Once the links slow down, the torque leaves the limit and the energy returns to
-$E_{des}$ within about 0.3~s.
+The energy plot also has two short spikes, up to about 50~J, near 3.7~s and 6.1~s.
+At those moments link 1 swings fast through the bottom (8--9~rad/s) and the energy
+is already above $E_{des}$. The pumping term $k_3\,\qd_1\,(H-E_{des})$ is then very
+large, and Equation~\eqref{eq:tau} asks for about 1500~N\,m. The motor can only give
+$+20$~N\,m, and because $\qd_2>0$ at that moment, this torque adds energy
+($\dot H = \qd_2\,\tau$) instead of removing it. Once the links slow down, the torque
+comes off the limit and the energy is back at $E_{des}$ within about 0.3~s.
 
 \begin{figure}[H]
 \centering

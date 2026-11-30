@@ -769,11 +769,11 @@ count them.
 
 At $(0,\pi)$ the controller works from almost anywhere. Here the motor drives
 link 2 directly, and holding link 2 up needs at most
-$m_2 g \ell_2/2 = 9.81$~N\,m, which is under the limit. The only failures are six starts at $\delta q_1=\pm\pi$, $\delta q_2\approx 0$
-(the red strips on the side edges), i.e.\ the $(\pi,\pi)$ pose. Link 1 is half a
-turn from its target, so the wrapped error flips between $\pm\pi$, the torque
-flips between $\pm20$~N\,m, and the acrobot stays stuck. Starting 0.16~rad to one
-side, it recovers.
+$m_2 g \ell_2/2 = 9.81$~N\,m, which is under the limit. It fails for only six starts, all at $\delta q_1=\pm\pi$ with $\delta q_2\approx 0$
+(the red strips on the left and right edges). That start is the $(\pi,\pi)$ pose:
+link 1 is exactly half a turn away from its target. Its error can then be read as
+$+\pi$ or $-\pi$, so the controller keeps switching between $+20$ and $-20$~N\,m
+and the acrobot never moves off. A start only 0.16~rad to one side recovers.
 
 At $(\pi,\pi)$ link 2 hangs below link 1, so the combined centre of mass is only
 0.25~m above the shoulder, against 1.25~m at the upright. The gains needed are
@@ -932,14 +932,13 @@ acrobot to the upright position. After that, $V$ keeps falling until it is about
 $10^{-20}$ at 20~s and the torque goes to zero. The torque was at its limit for
 9\% of the run.
 
-The energy plot has two short spikes, near 3.7~s and 6.1~s, up to about 50~J.
-Both happen when link 1 swings through the bottom fast, at about 8--9~rad/s,
-while the energy is already above $E_{des}$. The pumping term
-$k_3\,\qd_1\,(H-E_{des})$ then becomes very large, and Equation~\eqref{eq:tau}
-asks for about 1500~N\,m. The motor stays at $+20$~N\,m, and while $\qd_2>0$ this
-adds energy through $\dot H = \qd_2\,\tau$, even though there is already too much.
-Once the links slow down, the torque leaves the limit and the energy returns to
-$E_{des}$ within about 0.3~s.
+The energy plot also has two short spikes, up to about 50~J, near 3.7~s and 6.1~s.
+At those moments link 1 swings fast through the bottom (8--9~rad/s) and the energy
+is already above $E_{des}$. The pumping term $k_3\,\qd_1\,(H-E_{des})$ is then very
+large, and Equation~\eqref{eq:tau} asks for about 1500~N\,m. The motor can only give
+$+20$~N\,m, and because $\qd_2>0$ at that moment, this torque adds energy
+($\dot H = \qd_2\,\tau$) instead of removing it. Once the links slow down, the torque
+comes off the limit and the energy is back at $E_{des}$ within about 0.3~s.
 
 \begin{figure}[H]
 \centering
