@@ -98,7 +98,7 @@ python3 build_final.py
 latexmk -pdf Acrobot_Final_Report.tex
 ```
 
-In the combined report, figures, tables, Outputs and equations are numbered through the whole document (Phase 4's Outputs continue from Phase 3's).
+In the combined report, figures, tables, Outputs, the flowchart and equations are numbered by phase: Figure 2.3 is the third figure of Phase 2, Output 4.1 the first Output of Phase 4, equation (3.5) the fifth equation of Phase 3. The Introduction's table of phases is unnumbered, since it comes before Phase 1. (Changed 1 Dec 2026; before that they were numbered 1, 2, 3, … through the whole document.)
 
 ## Combined report layout (30 Nov 2026)
 
@@ -109,3 +109,9 @@ These changes are made by `build_final.py`, so they only affect the combined rep
 - The top-left page header reads "Self-Balancing Acrobot".
 - In the combined report, figures, tables, Outputs and the flowchart use `[htbp]` instead of `[H]`, so pages are not left half empty. Only the pages just before a new phase or the Conclusion can be part-empty.
 - A last "THE END" page with the same background as the cover and a picture.
+
+## Numbering by phase and two missing references (1 Dec 2026)
+
+- Combined report: figures, tables, Outputs, the flowchart and equations are numbered by phase (Figure 2.3, Table 3.1, Output 4.2, equation (1.5)), set in `build_final.py` with `\counterwithin{…}{section}`.
+- Every figure is now referred to in the text: Phase 2 cites the pole–zero maps next to the stability table, and Phase 3 cites the region-of-attraction grids where the safe radius is defined.
+- `code/README.md` lists each plot with its figure number in the final report and its name in the submission zip's `code plots/` folder.

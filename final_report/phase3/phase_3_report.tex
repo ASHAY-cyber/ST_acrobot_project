@@ -214,7 +214,7 @@ torque clipped. We used RK4 with a 1~ms step, which behaves like a digital
 controller running at 1~kHz. A run counts as recovered if the final error is
 below 0.02.
 
-From each grid we read off the safe radius $r_{safe}$, which is the distance to
+Figure~\ref{fig:roa} shows the three grids. From each grid we read off the safe radius $r_{safe}$, which is the distance to
 the nearest starting point that fails. Every start inside this circle recovers,
 whatever the direction. We also read how far we can go along each axis before
 the first failure. The

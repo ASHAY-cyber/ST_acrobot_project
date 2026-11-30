@@ -48,6 +48,11 @@
 \newcommand{\qd}{\dot q}
 \newcommand{\qdd}{\ddot q}
 
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{termout}{section}
+\counterwithin{flowchart}{section}
+\counterwithin{equation}{section}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.07}
@@ -102,12 +107,11 @@ be moved indirectly, through the reaction to the elbow torque.
 
 Our goal is to start with the acrobot hanging straight down, swing it up, and
 balance it upright using only the elbow motor. We do this in four phases
-(Table~\ref{tab:phases}).
+(see the table below).
 
 \begin{table}[H]
 \centering
-\caption{Phases of the project.}
-\label{tab:phases}
+\caption*{Phases of the project.}
 \begin{tabularx}{0.92\textwidth}{@{}lL@{}}
 \toprule
 Phase & What we do\\
@@ -415,7 +419,8 @@ the eigenvalues of $A$. These are also the poles of the transfer functions.
   BIBO stable, since an input at $\omega$ causes resonance. The linear model cannot
   settle this case for the nonlinear system, so we check it by simulation.
 \end{itemize}
-No zero cancels a pole (Table~\ref{tab:stab}), so both tests agree.
+No zero cancels a pole (Table~\ref{tab:stab}, Figure~\ref{fig:pz}), so both tests
+agree.
 
 % -----------------------------------------------------
 \subsection{Results}
@@ -733,7 +738,7 @@ torque clipped. We used RK4 with a 1~ms step, which behaves like a digital
 controller running at 1~kHz. A run counts as recovered if the final error is
 below 0.02.
 
-From each grid we read off the safe radius $r_{safe}$, which is the distance to
+Figure~\ref{fig:roa} shows the three grids. From each grid we read off the safe radius $r_{safe}$, which is the distance to
 the nearest starting point that fails. Every start inside this circle recovers,
 whatever the direction. We also read how far we can go along each axis before
 the first failure. The
