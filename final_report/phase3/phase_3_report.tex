@@ -270,11 +270,11 @@ count them.
 
 At $(0,\pi)$ the controller works from almost anywhere. Here the motor drives
 link 2 directly, and holding link 2 up needs at most
-$m_2 g \ell_2/2 = 9.81$~N\,m, which is under the limit. The only failures are six starts at $\delta q_1=\pm\pi$, $\delta q_2\approx 0$
-(the red strips on the side edges), i.e.\ the $(\pi,\pi)$ pose. Link 1 is half a
-turn from its target, so the wrapped error flips between $\pm\pi$, the torque
-flips between $\pm20$~N\,m, and the acrobot stays stuck. Starting 0.16~rad to one
-side, it recovers.
+$m_2 g \ell_2/2 = 9.81$~N\,m, which is under the limit. It fails for only six starts, all at $\delta q_1=\pm\pi$ with $\delta q_2\approx 0$
+(the red strips on the left and right edges). That start is the $(\pi,\pi)$ pose:
+link 1 is exactly half a turn away from its target. Its error can then be read as
+$+\pi$ or $-\pi$, so the controller keeps switching between $+20$ and $-20$~N\,m
+and the acrobot never moves off. A start only 0.16~rad to one side recovers.
 
 At $(\pi,\pi)$ link 2 hangs below link 1, so the combined centre of mass is only
 0.25~m above the shoulder, against 1.25~m at the upright. The gains needed are
