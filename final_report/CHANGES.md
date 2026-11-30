@@ -77,6 +77,12 @@ Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. O
 - Phase 3, section 3.5: the failing starts at (0, π) are six starts at δq₁ = ±π, δq₂ ≈ 0 (the (π, π) pose), not "two corner points". The text now says why they fail (the wrapped error flips sign half a turn from the target).
 - Phase 3, section 3.1: LQR's stability guarantee now states its conditions (controllable, Q positive definite, R > 0) and that MATLAB's `lqr` solves the Riccati equation.
 - Phase 3 and 4: filler sentences removed; no numbers or results changed.
-- Phase 2, section 2.3: the hanging-position paragraph now quotes the energy drift (< 3 × 10⁻¹¹ J) and the two frequencies (2.240, 6.101 rad/s) shown in its figure.
+- Phase 2, section 2.3: the hanging-position paragraph now quotes the energy drift (< 3 × 10⁻¹¹ J) and the two frequencies (2.240, 6.101 rad/s). These numbers are printed by `p2_simulations`; the figure itself shows only the angles.
 - Phase 4, section 4.5: added the explanation of the two energy spikes in the swing-up plot (torque saturation while link 1 passes the bottom fast).
 - Phase 4 conclusion: mentions the constant-torque equilibria from Phase 1 and says the swing-up result is in simulation.
+- Phase 1 overview table: Phase 3 holds the acrobot at the upright and at the two other unstable equilibria (it said "one other").
+- Phase 3, section 3.1: the controllability matrix uses $\bar B$ (the linear-model input from Phase 1), not $B$.
+
+## Code kept in sync with the reports (30 Nov 2026)
+
+`code/` now makes only the plots the reports use. Removed: the 1 rad hanging run (`p2_hanging_large`), the root loci (`p2_rootlocus`), the PD gain sweep (`p2_PD_sweep`) and the upright angle–velocity map (`p3_roa_upright_velocity`). The shoulder-velocity calculation stays, because Phase 3 quotes its result (0.10 rad/s). The hanging-position plot now shows only the angles, like the report; the energy drift and frequencies are still printed. `p3_design` now prints the minimum upright gain it computes (about 231 N·m/rad) instead of a fixed "232". If the code changes again, keep it matching the reports.

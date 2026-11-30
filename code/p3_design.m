@@ -43,8 +43,9 @@ for R = [0.01 0.1 1 10 100 1e4]
     cl = eig(A - B*K);
     fprintf('%8g %9.1f %9.1f %9.1f %9.1f %12.2f %14.1f\n', R, K, max(real(cl)), abs(K(1))*0.05);
 end
-fprintf('As R grows, K1 stops shrinking at about 232 N m/rad.\n');
-fprintf('So 20 N m is used up by an error of about 20/232 = 0.09 rad.\n');
+Kmin = abs(K(1));
+fprintf('As R grows, K1 stops shrinking at about %.0f N m/rad.\n', Kmin);
+fprintf('So 20 N m is used up by an error of about 20/%.0f = %.2f rad.\n', Kmin, 20/Kmin);
 
 save('p3_gains.mat', 'D');
 fprintf('\nSaved gains to p3_gains.mat\n');

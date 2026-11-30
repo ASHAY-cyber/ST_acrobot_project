@@ -67,7 +67,7 @@ The angle errors are wrapped to $(-\pi,\pi]$, so that $q_1=-\pi$ and $q_1=\pi$
 count as the same pose.
 
 This only works if the elbow torque can steer all four states. We checked this
-in MATLAB: the controllability matrix $[\,B\ \ AB\ \ A^2B\ \ A^3B\,]$ has rank 4
+in MATLAB: the controllability matrix $[\,\bar B\ \ A\bar B\ \ A^2\bar B\ \ A^3\bar B\,]$ has rank 4
 at every equilibrium, so a stabilising $K$ always exists.
 
 To choose $K$ we use LQR. It picks the $K$ that makes the cost
