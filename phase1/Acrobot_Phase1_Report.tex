@@ -1,0 +1,192 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[doublespacing]{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Systems Thinking (EC5.202)}
+\rhead{Project Phase 1: Modelling}
+\cfoot{\thepage}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex plus 0.3ex}{0.3ex}
+
+% keep matrices compact inside double-spaced text
+\renewcommand{\arraystretch}{0.62}
+
+\newcommand{\q}{\mathbf{q}}
+\newcommand{\qd}{\dot{\mathbf{q}}}
+\newcommand{\qdd}{\ddot{\mathbf{q}}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\taug}{\bm{\tau}_g}
+
+\begin{document}
+
+\begin{singlespace}
+\begin{center}
+{\large\bfseries Modelling of the Acrobot: Equilibria, Linearisation and Transfer Functions}\\[6pt]
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l l @{\hspace{3em}} l l}
+Ashay Tiwari & 2025102037 & Ridhim Mittal & 2025102075 \\
+Aditya Narayan Gaur & 2025102104 & Mohammad Dhilawala & 2025112002
+\end{tabular}
+\end{center}
+\end{singlespace}
+
+\section{System model}
+
+We take the state as $\x = [q_1, q_2, \dot q_1, \dot q_2]^T$, where $q_1$ is measured from the
+downward vertical and $q_2$ is the elbow angle relative to link~1. The only input is the elbow torque
+$\tau$, with $|\tau| \le 20$\,N\,m. The model given in~[1] has the
+standard manipulator form~[2],~[3], $M(\q)\qdd + C(\q,\qd)\qd = \taug(\q) + B\tau$ with
+$B = [0\;\;1]^T$. Using the handout values $m_1 = m_2 = 1$\,kg, $\ell_1 = 1$\,m, $\ell_2 = 2$\,m,
+$I_1 = 0.083$, $I_2 = 0.33$\,kg\,m$^2$ and $\ell_{ci} = \ell_i/2$, this becomes
+\[
+M(\q) = \begin{bmatrix} 2.663 + 2\cos q_2 & 1.33 + \cos q_2 \\ 1.33 + \cos q_2 & 1.33 \end{bmatrix},
+\qquad
+\taug(\q) = -g \begin{bmatrix} 1.5\sin q_1 + \sin(q_1+q_2) \\ \sin(q_1+q_2) \end{bmatrix},
+\]
+with $C(\q,\qd)\qd = \bigl[-\sin q_2\,(2\dot q_1\dot q_2 + \dot q_2^2),\ \sin q_2\,\dot q_1^2\bigr]^T$.
+Since $\det M = 1.7729 - \cos^2 q_2 \ge 0.7729$, $M$ is invertible in every configuration.
+
+\section{Equilibria}
+
+At an equilibrium $\qd = \qdd = 0$, so $C\qd = 0$ and the model reduces to
+$\taug(\q^*) + B\tau^* = 0$, i.e.
+\begin{equation}
+1.5\sin q_1^* + \sin(q_1^*+q_2^*) = 0, \qquad \tau^* = g\sin(q_1^*+q_2^*).
+\label{eq:eq}
+\end{equation}
+The first row is the unactuated shoulder. With no motor there, gravity alone has to give zero
+torque, so the combined centre of mass must lie on the vertical line through the shoulder. The
+second row is the elbow torque needed to hold link~2. The first equation has a solution only if
+$|1.5\sin q_1^*| \le 1$, i.e.\ $|\sin q_1^*| \le 2/3$, and substituting it into the second gives
+$\tau^* = -1.5\,g\sin q_1^*$. So $|\tau^*| \le g = 9.81$\,N\,m, which is within the 20\,N\,m limit,
+and every equilibrium can be held. For any $q_1^*$ with $|\sin q_1^*| \le 2/3$, the equilibria are
+\[
+\boxed{\;q_1^* + q_2^* = -\arcsin(1.5\sin q_1^*)\ \ \text{or}\ \ \pi + \arcsin(1.5\sin q_1^*),
+\qquad \tau^* = -1.5\,g\sin q_1^*, \qquad \qd^* = 0.\;}
+\]
+Setting $\tau^* = 0$ gives $\sin q_1^* = \sin(q_1^*+q_2^*) = 0$, which leaves four isolated
+equilibria: $(0,0)$ with both links down, $(\pi,0)$ with both up, $(0,\pi)$ and $(\pi,\pi)$.
+
+\section{Linearised state-space models}
+
+Let $\delta\x = \x - \x^*$ and $\delta\tau = \tau - \tau^*$. We write
+$\qdd = M^{-1}(\taug + B\tau - C\qd)$ and differentiate at the equilibrium~[4]. The term with the
+derivative of $M^{-1}$ is multiplied by $\taug + B\tau^* - C\qd = 0$, and $C\qd$ is quadratic in
+$\qd$, so both vanish. Only the gravity Jacobian is left,
+\[
+K_* = \left.\frac{\partial \taug}{\partial \q}\right|_{\q^*}
+= -g\begin{bmatrix} 1.5\cos q_1^* + \cos(q_1^*+q_2^*) & \cos(q_1^*+q_2^*) \\
+\cos(q_1^*+q_2^*) & \cos(q_1^*+q_2^*) \end{bmatrix},
+\]
+and with $M_* = M(q_2^*)$ the linear model about any equilibrium is
+\[
+\delta\dot\x = A\,\delta\x + B_\ell\,\delta\tau, \quad
+A = \begin{bmatrix} 0 & I \\ M_*^{-1}K_* & 0 \end{bmatrix}, \quad
+B_\ell = \begin{bmatrix} 0 \\ M_*^{-1}B \end{bmatrix}, \quad
+\delta q_i = C_i\,\delta\x, \quad D = 0,
+\]
+where $C_1 = [1\ 0\ 0\ 0]$ and $C_2 = [0\ 1\ 0\ 0]$. At the four torque-free equilibria
+$\cos q_2^* = \pm1$, so $M_*$ is either
+$M_0 = \left[\begin{smallmatrix} 4.663 & 2.33 \\ 2.33 & 1.33 \end{smallmatrix}\right]$ or
+$M_\pi = \left[\begin{smallmatrix} 0.663 & 0.33 \\ 0.33 & 1.33 \end{smallmatrix}\right]$, both with
+determinant $0.7729$. Table~\ref{tab:ss} lists $G = M_*^{-1}K_*$ and $\mathbf{b} = M_*^{-1}B$, so that
+$A = \left[\begin{smallmatrix} 0 & I \\ G & 0 \end{smallmatrix}\right]$ and
+$B_\ell = [0,\,0,\,b_1,\,b_2]^T$.
+
+\begin{table}[H]
+\centering
+\caption{Linearised state-space matrices at the torque-free equilibria ($\tau^* = 0$).}
+\label{tab:ss}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$(q_1^*,q_2^*)$ & $K_*$ & $G = M_*^{-1}K_*$ & $\mathbf{b}^T = [b_1,\ b_2]$ \\
+\midrule
+$(0,0)$     & $-g\left[\begin{smallmatrix} 2.5 & 1 \\ 1 & 1 \end{smallmatrix}\right]$
+            & $\left[\begin{smallmatrix} -12.629 & 12.693 \\ 14.749 & -29.612 \end{smallmatrix}\right]$
+            & $[-3.015,\ 6.033]$ \\
+$(\pi,0)$   & $+g\left[\begin{smallmatrix} 2.5 & 1 \\ 1 & 1 \end{smallmatrix}\right]$
+            & $\left[\begin{smallmatrix} 12.629 & -12.693 \\ -14.749 & 29.612 \end{smallmatrix}\right]$
+            & $[-3.015,\ 6.033]$ \\
+$(0,\pi)$   & $-g\left[\begin{smallmatrix} 0.5 & -1 \\ -1 & -1 \end{smallmatrix}\right]$
+            & $\left[\begin{smallmatrix} -12.629 & 12.693 \\ 10.509 & 4.227 \end{smallmatrix}\right]$
+            & $[-0.427,\ 0.858]$ \\
+$(\pi,\pi)$ & $+g\left[\begin{smallmatrix} 0.5 & -1 \\ -1 & -1 \end{smallmatrix}\right]$
+            & $\left[\begin{smallmatrix} 12.629 & -12.693 \\ -10.509 & -4.227 \end{smallmatrix}\right]$
+            & $[-0.427,\ 0.858]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Transfer functions}
+
+Taking the Laplace transform of $M_*\,\delta\qdd = K_*\,\delta\q + B\,\delta\tau$ with zero initial
+conditions~[5] gives $(M_*s^2 - K_*)\,Q(s) = B\,T(s)$. Solving this $2\times2$ system, with
+$m_{ij}$ and $k_{ij}$ the entries of $M_*$ and $K_*$,
+\[
+\frac{Q_1(s)}{T(s)} = \frac{-(m_{12}s^2 - k_{12})}{\Delta(s)}, \qquad
+\frac{Q_2(s)}{T(s)} = \frac{m_{11}s^2 - k_{11}}{\Delta(s)}, \qquad
+\Delta(s) = \det(M_*s^2 - K_*).
+\]
+This is the same as $C(sI-A)^{-1}B_\ell$, since $\Delta(s) = \det M_* \cdot \det(sI-A)$. For example,
+at $(0,0)$, $\Delta(s) = (4.663s^2 + 24.525)(1.33s^2 + 9.81) - (2.33s^2 + 9.81)^2
+= 0.7729s^4 + 32.65s^2 + 144.35$, and dividing by $\det M_*$ gives the first row of
+Table~\ref{tab:tf}. At each equilibrium both transfer functions have the same poles (the eigenvalues
+of $A$) but different zeros, and there is no pole-zero cancellation. Only even powers of $s$ appear
+because the model has no friction. At the upright equilibrium $(\pi,0)$, both transfer functions
+have a right-half-plane zero close to the pole at $+2.240$.
+
+\begin{table}[H]
+\centering
+\caption{Transfer functions from $\tau$ to each joint angle at the torque-free equilibria.}
+\label{tab:tf}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$(q_1^*,q_2^*)$ & $Q_1(s)/T(s)$ & $Q_2(s)/T(s)$ & poles & zeros ($q_1$;\ $q_2$) \\
+\midrule
+$(0,0)$     & $\dfrac{-(3.015s^2 + 12.69)}{s^4 + 42.24s^2 + 186.8}$
+            & $\dfrac{6.033s^2 + 31.73}{s^4 + 42.24s^2 + 186.8}$
+            & $\pm j2.240,\ \pm j6.101$ & $\pm j2.052;\ \pm j2.293$ \\[4pt]
+$(\pi,0)$   & $\dfrac{-(3.015s^2 - 12.69)}{s^4 - 42.24s^2 + 186.8}$
+            & $\dfrac{6.033s^2 - 31.73}{s^4 - 42.24s^2 + 186.8}$
+            & $\pm 2.240,\ \pm 6.101$ & $\pm 2.052;\ \pm 2.293$ \\[4pt]
+$(0,\pi)$   & $\dfrac{-(0.4270s^2 - 12.69)}{s^4 + 8.403s^2 - 186.8}$
+            & $\dfrac{0.8578s^2 + 6.346}{s^4 + 8.403s^2 - 186.8}$
+            & $\pm 3.177,\ \pm j4.301$ & $\pm 5.452;\ \pm j2.720$ \\[4pt]
+$(\pi,\pi)$ & $\dfrac{-(0.4270s^2 + 12.69)}{s^4 - 8.403s^2 - 186.8}$
+            & $\dfrac{0.8578s^2 - 6.346}{s^4 - 8.403s^2 - 186.8}$
+            & $\pm 4.301,\ \pm j3.177$ & $\pm j5.452;\ \pm 2.720$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{singlespace}
+\noindent{\large\bfseries References}
+\vspace{-1ex}
+{\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.2em,itemsep=0pt,topsep=2pt]
+\item Project handout and Phase 1 helper, ``Nonlinear Acrobot Model,'' Systems Thinking (EC5.202),
+      IIIT Hyderabad, 2026.
+\item M. W. Spong, S. Hutchinson, and M. Vidyasagar, \emph{Robot Modeling and Control}, 2nd ed.
+      Hoboken, NJ: Wiley, 2020.
+\item J. J. Craig, \emph{Introduction to Robotics: Mechanics and Control}, 3rd ed. Upper Saddle
+      River, NJ: Pearson Prentice Hall, 2005.
+\item H. K. Khalil, \emph{Nonlinear Systems}, 3rd ed. Prentice Hall, 2002.
+\item K. Ogata, \emph{Modern Control Engineering}, 5th ed. Prentice Hall, 2010.
+\end{enumerate}
+}
+\end{singlespace}
+
+\end{document}
