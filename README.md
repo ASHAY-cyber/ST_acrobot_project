@@ -8,7 +8,7 @@ Modelling, analysis and control of the Acrobot, a two-link pendulum with a motor
 
 | Folder | What's inside |
 |---|---|
-| `final_report/` | Final-report parts, one folder per phase (`phase1/` done so far), to be combined later. Read `final_report/CHANGES.md` before editing |
+| `final_report/` | Final-report parts, one folder per phase (`phase1/` and `phase2/` done so far), to be combined later. Read `final_report/CHANGES.md` before editing |
 | `report/` | Earlier full report covering Phases 1–4 (PDF and Word) |
 | `code/` | MATLAB code that regenerates every number and figure in the report; see `code/README.md` |
 | `phase1/` | Phase 1 modelling report as submitted (PDF and LaTeX source) |

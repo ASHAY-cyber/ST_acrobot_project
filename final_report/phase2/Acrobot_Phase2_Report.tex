@@ -1,0 +1,258 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- look ----------
+\definecolor{linkred}{RGB}{140,45,45}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Analysis and Control of the Acrobot}
+\fancyhead[R]{\small Phase 2: Stability analysis}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{nosep,leftmargin=1.5em}
+% keep tables and matrices compact inside the double-spaced text
+\AtBeginEnvironment{table}{\setstretch{1.25}}
+\AtBeginEnvironment{bmatrix}{\renewcommand{\arraystretch}{0.72}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% short-hands
+\newcommand{\qd}{\dot q}
+\newcommand{\qdd}{\ddot q}
+
+\begin{document}
+
+% ---------- title ----------
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{3cm}
+{\LARGE\bfseries Analysis and Control of the Acrobot\par}
+\vspace{0.8cm}
+{\Large Phase 2: Stability analysis\par}
+\vspace{0.4cm}
+{\large Systems Thinking (EC5.202) \textperiodcentered\ Project Report\par}
+\vspace{2cm}
+\begin{tabular}{ll}
+Ashay Tiwari & 2025102037\\
+Ridhim Mittal & 2025102075\\
+Aditya Narayan Gaur & 2025102104\\
+Mohammad Dhilawala & 2025112002\\
+\end{tabular}
+\vfill
+{\large IIIT Hyderabad\par}
+\vspace{0.3cm}
+{\large November 2026\par}
+\vspace*{2cm}
+\end{titlepage}
+
+\doublespacing
+\setcounter{section}{1}
+
+% =====================================================
+\section{Phase 2: Stability analysis}
+
+We find which equilibria are stable, check this with simulations, and test
+feedback from a single joint angle at the upright.
+
+% -----------------------------------------------------
+\subsection{How we test stability}
+
+Near an equilibrium the linear model moves like $e^{\lambda t}$, where $\lambda$ are
+the eigenvalues of $A$. These are also the poles of the transfer functions.
+\begin{itemize}
+  \item $\operatorname{Re}\lambda > 0$: the motion grows, so the equilibrium is unstable.
+  \item $\lambda = \pm j\omega$: it oscillates forever (marginally stable), but it is not
+  BIBO stable, since an input at $\omega$ causes resonance.
+\end{itemize}
+No zero cancels a pole (Table~\ref{tab:stab}), so both tests agree.
+
+% -----------------------------------------------------
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Poles (eigenvalues of $A$), zeros and verdict at each equilibrium.}
+\label{tab:stab}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$(q_1^*,q_2^*)$ & Poles $=\operatorname{eig}(A)$ & Zeros of $Q_1/T$ & Zeros of $Q_2/T$ & Verdict\\
+\midrule
+$(0,0)$     & $\pm j2.240,\ \pm j6.101$ & $\pm j2.052$ & $\pm j2.293$ & Marginally stable\\
+$(0,\pi)$   & $\pm 3.177,\ \pm j4.301$  & $\pm 5.452$  & $\pm j2.720$ & Unstable\\
+$(\pi,0)$   & $\pm 2.240,\ \pm 6.101$   & $\pm 2.052$  & $\pm 2.293$  & Unstable\\
+$(\pi,\pi)$ & $\pm 4.301,\ \pm j3.177$  & $\pm j5.452$ & $\pm 2.720$  & Unstable\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/pzmaps.png}
+\caption{Poles and zeros at the four equilibria.}
+\label{fig:pz}
+\end{figure}
+
+Only the hanging position is stable, and only marginally, since there is no
+friction. The upright has two unstable poles; $(0,\pi)$ and $(\pi,\pi)$ have one each.
+
+% -----------------------------------------------------
+\subsection{Simulation of the nonlinear model}
+
+We integrate the full nonlinear equations with \texttt{ode45} (relative tolerance
+$10^{-10}$, absolute tolerance $10^{-12}$) and compare with the linear model.
+
+At each unstable equilibrium we start $10^{-6}$~rad away. On a log scale the
+deviation grows along a straight line, and its slope matches the largest unstable
+eigenvalue to within 0.4\% (Figure~\ref{fig:growth}, Table~\ref{tab:growth}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/growth_rates.png}
+\caption{Deviation from each unstable equilibrium after a $10^{-6}$~rad nudge.}
+\label{fig:growth}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Growth rate: largest eigenvalue against the slope fitted to the simulation.}
+\label{tab:growth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Equilibrium & Eigenvalue (1/s) & Fitted (1/s) & Error\\
+\midrule
+$(0,\pi)$   & 3.177 & 3.166 & 0.35\%\\
+$(\pi,0)$   & 6.101 & 6.108 & 0.11\%\\
+$(\pi,\pi)$ & 4.301 & 4.310 & 0.21\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Starting $0.01$~rad away (Figure~\ref{fig:unst}), the linear and nonlinear responses
+agree until the deviation reaches about 0.3--0.5~rad. In every case the acrobot
+leaves the equilibrium within about 2~s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/unstable_lin_vs_nonlin.png}
+\caption{Start 0.01~rad from each unstable equilibrium. Solid: nonlinear; dashed: linear.}
+\label{fig:unst}
+\end{figure}
+
+At the hanging position, a 0.05~rad start gives a bounded oscillation that never
+decays (Figure~\ref{fig:hang}). The energy drifts by less than $3\times10^{-11}$~J,
+and the oscillation contains exactly the two frequencies 2.240 and 6.101~rad/s,
+which are the imaginary parts of the eigenvalues.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hanging_small.png}
+\caption{Hanging position, $q_1(0)=0.05$~rad. Top: angles. Bottom: energy drift and
+frequencies in $q_1$.}
+\label{fig:hang}
+\end{figure}
+
+From $q_1(0)=1$~rad the motion is still bounded, but the linear model drifts out of
+phase, so it is only accurate close to the equilibrium (Figure~\ref{fig:hangL}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/hanging_large.png}
+\caption{Hanging position, $q_1(0)=1$~rad: angles and energy drift.}
+\label{fig:hangL}
+\end{figure}
+
+Driving the hanging acrobot with $\tau = 0.5\sin(2.240\,t)$, at its first natural
+frequency, shows it is not BIBO stable: the linear response keeps growing
+(Figure~\ref{fig:res}). The nonlinear response levels off near 0.7~rad, because its
+frequency changes as the swing gets larger.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/resonance.png}
+\caption{Hanging position driven at 2.240~rad/s.}
+\label{fig:res}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{Feedback from one joint angle at the upright}
+
+At the upright, both transfer functions have the form
+\begin{equation}
+\frac{Q_i(s)}{T(s)} = \frac{n_2 s^2 + n_0}{s^4 - 42.24\,s^2 + 186.77},
+\qquad
+\begin{array}{l} q_1:\ n_2 = -3.015,\ n_0 = 12.69,\\ q_2:\ n_2 = 6.033,\ n_0 = -31.73. \end{array}
+\end{equation}
+
+\emph{Proportional feedback,} $\tau = -k\,q_i$, gives the closed-loop polynomial
+\begin{equation}
+s^4 + (k n_2 - 42.24)\,s^2 + (186.77 + k n_0) = 0 .
+\end{equation}
+It has only even powers of $s$, so if $s$ is a root then so is $-s$. A pole in the left
+half-plane always has a mirror in the right half-plane, so P feedback can never make
+the upright asymptotically stable. The sweep and the root loci confirm this
+(Figures~\ref{fig:p} and~\ref{fig:rl}). The best case, $k\approx-14.7$ with $q_1$, only
+puts all poles on the imaginary axis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/p_sweep.png}
+\caption{Largest real part of the closed-loop poles against the P gain $k$.}
+\label{fig:p}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/rootlocus.png}
+\caption{Root loci for P feedback on $q_1$ (top) and $q_2$ (bottom).}
+\label{fig:rl}
+\end{figure}
+
+\emph{PD feedback,} $\tau = -(k_p + k_d s)\,q_i$, gives
+\begin{equation}
+s^4 + k_d n_2\,s^3 + (k_p n_2 - 42.24)\,s^2 + k_d n_0\,s + (186.77 + k_p n_0) = 0 .
+\end{equation}
+For stability every coefficient must be positive, so we need $k_d n_2>0$ and
+$k_d n_0>0$. That requires $n_2$ and $n_0$ to have the same sign, but for both angles
+they have opposite signs. So no PD gains work. A sweep over $k_p$ and $k_d$
+confirms it: the best largest real part is $+0.96$ with $q_1$ and $+2.29$ with $q_2$
+(Figure~\ref{fig:pd}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/pd_sweep.png}
+\caption{Largest real part of the closed-loop poles over $k_p$ and $k_d$.}
+\label{fig:pd}
+\end{figure}
+
+The opposite signs are what put a zero in the right half-plane, at $+2.052$ for $q_1$
+and $+2.293$ for $q_2$. Both sit right next to the unstable pole at $+2.240$ and almost
+cancel it, so a single angle carries very little information about the fall. We
+therefore need to measure both angles and their velocities, which is the full-state
+feedback used in Phase 3.
+
+\end{document}

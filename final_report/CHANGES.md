@@ -6,7 +6,7 @@ Read this before you edit the final report in `final_report/`, whether you are a
 
 The first version of the full report (`report/Acrobot_Report.pdf`, 37 pages, Phases 1–4, with the code in `code/`) was generated in one go. We checked its Phase 1 maths against the official "Phase 1 Solution and Phase 2 Helper" PDF, and the numbers were correct. Even so, we decided not to reuse it. We are rewriting the report phase by phase, so every line is something we can explain in the viva.
 
-For now each phase is written as its own report in `final_report/phaseN/`, by different teammates. We will combine them into one final report later. Phase 1 is complete in `final_report/phase1/`: sections 1.1–1.7 plus Appendix A (hand derivations).
+For now each phase is written as its own report in `final_report/phaseN/`, by different teammates. We will combine them into one final report later. Phase 1 is complete in `final_report/phase1/` (sections 1.1–1.7 plus Appendix A). Phase 2 is complete in `final_report/phase2/` (sections 2.1–2.4). When the phases are combined, Appendix A goes at the very end of the final report.
 
 The style rules below apply to every phase, so the parts match when we combine them.
 
@@ -24,6 +24,8 @@ Leave these folders as they are:
 | `final_report/phase1/figures/acrobot_angles.png` | Handout figure with θ₁, θ₂ relabelled as q₁, q₂ |
 | `final_report/phase1/figures/equilibria_hand.png` | Figure 2, the four equilibria, hand-drawn by Mohammad |
 | `final_report/phase1/figures/appendix_page*.png` | Mohammad's handwritten derivations (Appendix A) |
+| `final_report/phase2/Acrobot_Phase2_Report.tex` / `.pdf` | Phase 2 report |
+| `final_report/phase2/figures/*.png` | Phase 2 plots, from the team's MATLAB scripts in `code/` |
 
 Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. Other phases go in `final_report/phase2/`, `phase3/` and `phase4/`. Reuse the Phase 1 preamble (fonts, double spacing, headings, captions) so the parts look the same. Figure 2 (the four equilibria) is drawn in TikZ inside the `.tex`.
 
@@ -54,4 +56,14 @@ Build with `cd final_report/phase1 && latexmk -pdf Acrobot_Phase1_Report.tex`. O
 - Same short style. Three aligned equations show what happens to each term (M frozen at M*, C q̇ dropped, gravity becomes K* δq). The upright (π, 0) is the worked example, and a table gives K*, G and b for all four equilibria.
 - The linear model is written δq̈ = G δq + b δτ, with G = (M*)⁻¹K* and b = (M*)⁻¹B. (The helper PDF calls this matrix F.)
 - Transfer functions are written Q₁(s)/T(s) and Q₂(s)/T(s), not G₁(s) and G₂(s), so they don't clash with the matrix G. Later phases should use the same notation.
-- Transfer functions come from (s²I − G)Q(s) = b T(s), solved with the 2×2 inverse. A table gives all four, with their poles. The (0, π) result matches the helper PDF.
+- Transfer functions come from (s²I − G)Q(s) = b T(s). Only the upright is shown in the text; a table gives all four, with their poles. The (0, π) result matches the helper PDF.
+- These sections were later simplified: the general K* matrix and the general transfer-function formula were removed, and A is written in block form [[0, I], [G, 0]].
+
+## Phase 2 (stability)
+
+- Keep it plot-led: short text, every claim tied to a table or figure.
+- 2.1: the two tests (eigenvalues of A, and poles for BIBO), and why they agree (no zero cancels a pole).
+- 2.2: one table of poles, zeros and verdict, plus the pole-zero maps. Only (0, 0) is stable, and only marginally.
+- 2.3: nonlinear simulations with `ode45` (RelTol 1e-10, AbsTol 1e-12): growth rates within 0.4 %, linear vs nonlinear from 0.01 rad, hanging at 0.05 rad and 1 rad (energy conserved, FFT peaks at 2.240 and 6.101 rad/s), and resonance at 2.240 rad/s.
+- 2.4: at the upright, P feedback fails because the closed-loop polynomial has only even powers (best case k ≈ −14.7 on q₁ is only marginal). PD fails because n₂ and n₀ have opposite signs (Routh). The reason is a right-half-plane zero (2.052 / 2.293) next to the unstable pole 2.240. This leads to full-state feedback in Phase 3.
+

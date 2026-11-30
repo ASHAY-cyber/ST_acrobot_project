@@ -272,11 +272,6 @@ C(q,\qd)\,\qd &\approx 0 && \text{(product of two velocities)},\\
 K^* = \frac{\partial \tau_g}{\partial q}\Big|_{q^*}.
 \end{aligned}
 \end{equation}
-Differentiating $\tau_g$ gives
-\begin{equation}
-K^* = -\begin{bmatrix} 14.715\cos q_1^* + 9.81\cos(q_1^*+q_2^*) & 9.81\cos(q_1^*+q_2^*) \\
-9.81\cos(q_1^*+q_2^*) & 9.81\cos(q_1^*+q_2^*) \end{bmatrix}.
-\end{equation}
 The linear model is then
 \begin{equation}
 M^*\delta\qdd = K^*\delta q + B\,\delta\tau
@@ -284,16 +279,16 @@ M^*\delta\qdd = K^*\delta q + B\,\delta\tau
 \delta\qdd = G\,\delta q + b\,\delta\tau, \qquad G = (M^*)^{-1}K^*,\quad b = (M^*)^{-1}B,
 \label{eq:lin}
 \end{equation}
-or in state-space form, with $\delta x = [\delta q_1,\ \delta q_2,\ \delta\qd_1,\ \delta\qd_2]^T$,
+or in state-space form, with $\delta x = [\delta q_1,\ \delta q_2,\ \delta\qd_1,\ \delta\qd_2]^T$
+and outputs $\delta q_1$, $\delta q_2$,
 \begin{equation}
-\delta\dot x = A\,\delta x + \bar B\,\delta\tau, \quad
-A = \begin{bmatrix} 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ G_{11} & G_{12} & 0 & 0 \\ G_{21} & G_{22} & 0 & 0 \end{bmatrix},\quad
-\bar B = \begin{bmatrix} 0 \\ 0 \\ b_1 \\ b_2 \end{bmatrix},\quad
-\begin{aligned} \delta q_1 &= [1\ 0\ 0\ 0]\,\delta x,\\ \delta q_2 &= [0\ 1\ 0\ 0]\,\delta x. \end{aligned}
+\delta\dot x = A\,\delta x + \bar B\,\delta\tau, \qquad
+A = \begin{bmatrix} 0 & I \\ G & 0 \end{bmatrix},\qquad
+\bar B = \begin{bmatrix} 0 \\ b \end{bmatrix}.
 \end{equation}
 
-At the upright $(\pi,0)$ we have $\cos q_2^*=1$ and $\cos q_1^* = \cos(q_1^*+q_2^*) = -1$,
-which gives (hand calculation in Appendix~\ref{app:hand})
+At the upright $(\pi,0)$, using $\sin(\pi+x)\approx -x$ (hand calculation in
+Appendix~\ref{app:hand}):
 \begin{gather}
 M^* = \begin{bmatrix} 4.663 & 2.33 \\ 2.33 & 1.33 \end{bmatrix},\qquad
 K^* = \begin{bmatrix} 24.525 & 9.81 \\ 9.81 & 9.81 \end{bmatrix},\\[4pt]
@@ -304,9 +299,7 @@ $K^*$ is positive here: a small tilt creates a gravity torque in the same direct
 acrobot falls further. $b_1<0$ means the elbow torque pushes the shoulder the
 other way, which is the only way the motor can move link 1.
 
-Across the four equilibria $M^*$ depends only on $q_2^*$: it is the matrix above
-for $q_2^*=0$ and $\left[\begin{smallmatrix} 0.663 & 0.33\\ 0.33 & 1.33\end{smallmatrix}\right]$
-for $q_2^*=\pi$. Table~\ref{tab:lin} lists the results.
+The same steps at the other equilibria give Table~\ref{tab:lin}.
 
 \begin{table}[H]
 \centering
@@ -333,31 +326,19 @@ $\begin{bmatrix} -0.427 \\ 0.858 \end{bmatrix}$ \\
 \end{tabular}
 \end{table}
 
-Changing $q_1^*$ from $0$ to $\pi$ flips the sign of every cosine in $K^*$, so $K^*$
-and $G$ change sign while $M^*$ and $b$ stay the same.
+Going from $q_1^*=0$ to $\pi$ only flips the sign of $K^*$ and $G$.
 
 % -----------------------------------------------------
 \subsection{Transfer functions}
 
 Taking the Laplace transform of \eqref{eq:lin} with zero initial conditions gives
-$(s^2 I - G)\,Q(s) = b\,T(s)$. Inverting the $2\times 2$ matrix gives the transfer
-functions from the torque to each joint angle:
-\begin{equation}
-\frac{Q_1(s)}{T(s)} = \frac{b_1 s^2 + (G_{12}b_2 - G_{22}b_1)}{\Delta(s)},\qquad
-\frac{Q_2(s)}{T(s)} = \frac{b_2 s^2 + (G_{21}b_1 - G_{11}b_2)}{\Delta(s)},
-\end{equation}
-\begin{equation}
-\Delta(s) = s^4 - (G_{11}+G_{22})\,s^2 + (G_{11}G_{22} - G_{12}G_{21}).
-\end{equation}
-The poles are the roots of $\Delta(s)$, which are the eigenvalues of $A$. At the
-upright, for example,
+$(s^2 I - G)\,Q(s) = b\,T(s)$. Solving this $2\times 2$ system at the upright gives
 \begin{equation}
 \frac{Q_1(s)}{T(s)} = \frac{-3.015\,s^2 + 12.69}{s^4 - 42.24\,s^2 + 186.8},\qquad
 \frac{Q_2(s)}{T(s)} = \frac{6.033\,s^2 - 31.73}{s^4 - 42.24\,s^2 + 186.8}.
 \end{equation}
-Table~\ref{tab:tf} gives all four. Only even powers of $s$ appear because the model
-has no friction, so the poles come in $\pm$ pairs. The $(0,\pi)$ result matches the
-course helper document.
+The poles (roots of the denominator) are the eigenvalues of $A$. Table~\ref{tab:tf} gives all four; the $(0,\pi)$ result matches the course helper
+document.
 
 \begin{table}[H]
 \centering
