@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- look ----------
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Analysis and Control of the Acrobot}
+\fancyhead[R]{\small Phase 4: Swing-up}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{nosep,leftmargin=1.5em}
+\AtBeginEnvironment{table}{\setstretch{1.25}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\qd}{\dot q}
+\newcommand{\qdd}{\ddot q}
+
+\setcounter{section}{3}
+
+\begin{document}
+
+
+\doublespacing
+
+% =====================================================
+\section{Phase 4: Swing-up}
+
+This is the last phase. The acrobot starts hanging straight down, and we want
+the elbow motor alone to swing it up to the upright position $(\pi,0)$ and keep
+it there. The torque is limited to $|\tau|\le 20$~N\,m.
+
+In Phase 3 we found that the upright LQR only works within about 0.09~rad of
+the top. Hanging is $\pi$~rad away, so the LQR cannot do the swing by itself.
+We need a second controller that brings the acrobot close to the top, and then
+the LQR can catch it.
+
+% -----------------------------------------------------
+\subsection{The idea}
+
+Our controller has two modes. In the first mode it pumps energy into the
+acrobot using the elbow, the same way a child on a swing pumps with their legs.
+When the acrobot comes close enough to the top, it switches to the upright LQR
+from Phase 3 and stays in that mode for good. So we have to answer three
+questions: how much energy we need, how to pump it in, and when to switch.
+
+% -----------------------------------------------------
+\subsection{How much energy we need}
+
+The total energy is the kinetic energy plus the potential energy from
+Phase 1:
+\begin{equation}
+H = \tfrac12\,\qd^{T} M(q)\,\qd \;-\; 14.715\cos q_1 \;-\; 9.81\cos(q_1+q_2).
+\end{equation}
+Hanging at rest, both cosines are $1$, so $H=-24.52$~J. Upright at rest, both
+cosines are $-1$, so $H=+24.52$~J. We call this target $E_{des}=24.52$~J. The
+swing-up therefore has to add about 49~J, and the acrobot has to reach the top
+with almost no speed left.
+
+The motor is the only thing that can change the energy. Since $\tau$ only acts
+on the elbow, the rate of change of energy is
+\begin{equation}
+\dot H = \qd_2\,\tau .
+\end{equation}
+So energy goes up whenever the torque pushes in the same direction that the
+elbow is already moving.
+
+% -----------------------------------------------------
+\subsection{The pumping law}
+
+We use the energy-pumping law of Spong (1995). We first choose the elbow
+acceleration we would like to have:
+\begin{equation}
+v = -k_1\,q_2 \;-\; k_2\,\qd_2 \;+\; k_3\,\qd_1\,(H - E_{des}).
+\label{eq:v}
+\end{equation}
+The first two terms act like a spring and a damper on the elbow. They keep
+link 2 roughly in line with link 1. The last term does the pumping. While the
+energy is too low, it moves the elbow in time with the swing of link 1, which
+adds energy. If the energy goes above $E_{des}$, the same term removes energy.
+
+Next we need the torque that actually gives $\qdd_2 = v$. We write the
+equations of motion as $M(q)\qdd = h + B\tau$, where $h = \tau_g - C\qd$. The
+first row gives $\qdd_1 = (h_1 - M_{12}v)/M_{11}$. Putting this into the
+second row gives
+\begin{equation}
+\tau = \Big(M_{22} - \frac{M_{12}^2}{M_{11}}\Big)\,v \;+\; \frac{M_{12}\,h_1}{M_{11}} \;-\; h_2 .
+\label{eq:tau}
+\end{equation}
+This is called partial feedback linearisation. The torque is then clipped to
+$\pm 20$~N\,m.
+
+One small detail: if the acrobot hangs exactly at rest, then $\qd_1=0$, the
+pumping term is zero and nothing ever happens. So we start from
+$q_1(0)=0.001$~rad. Any small push would do.
+
+% -----------------------------------------------------
+\subsection{When to switch to the LQR}
+
+To decide when the acrobot is close enough, we use the LQR's own measure of
+distance from the top,
+\begin{equation}
+V = e^{T} S\, e ,
+\end{equation}
+where $e = x - x^*$ is the error from the upright (with angles wrapped) and $S$
+comes from the same \texttt{lqr} call as the gain $K$. $V$ combines all four
+errors into one number, weighted the way the LQR weights them. We switch to
+$\tau = -Ke$ as soon as $V < \rho$.
+
+To choose $\rho$ we picked 4000 random starting states near the top and ran the
+saturated LQR from each one. Figure~\ref{fig:rho} shows the outcome against the
+starting $V$. Every start with $V<50$ recovered, and the first failure was at
+$V = 53.3$ (Figure~\ref{fig:term_rho}). We chose $\rho = 10$, which leaves a
+large safety margin.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/p4_rho.png}
+\caption{Outcome of the saturated upright LQR from 4000 random starting states,
+plotted against the starting value of $V$. Every start below $\rho=10$
+(dashed line) recovers.}
+\label{fig:rho}
+\end{figure}
+
+The whole controller is summarised in Figure~\ref{fig:flow}. Every 1~ms we
+measure the state, compute $H$ and $V$, and pick the torque from either the
+pumping law or the LQR. The torque is then clipped and applied for the next
+step.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/flowchart.png}
+\caption{Flowchart of the swing-up controller. It pumps energy until $V<10$,
+then switches to the upright LQR for good.}
+\label{fig:flow}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{The result}
+
+With the gains $k = [20,\ 10,\ 10]$ the swing-up works (Figure~\ref{fig:swingup}).
+It happens in three stages.
+
+From 0 to 2~s the controller pumps. The energy climbs from $-24.5$~J to about
+$E_{des}$, and the torque hits the $\pm20$~N\,m limit in short bursts.
+
+From 2 to 6.6~s the acrobot already has roughly the upright energy, so link 1
+makes two full turns and passes near the top each time. $V$ dips on every pass
+but stays above 10, so the LQR does not switch on yet.
+
+At $t = 6.61$~s, $V$ finally drops below 10. The LQR takes over and pulls the
+acrobot to the upright position. After that, $V$ keeps falling until it is about
+$10^{-20}$ at 20~s and the torque goes to zero. The torque was at its limit for
+9\% of the run.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/p4_swingup.png}
+\caption{Swing-up with $k=[20,10,10]$. From top: joint angles ($q_1$ target
+$\pi$, $q_2$ target 0), total energy against $E_{des}$, torque with the
+$\pm20$~N\,m limit, and $V$ on a log scale with $\rho=10$. The dashed vertical
+line is the switch to the LQR at 6.61~s.}
+\label{fig:swingup}
+\end{figure}
+
+We also wanted to check that the LQR is really needed, so we ran the same
+pumping law with the switch turned off (Figure~\ref{fig:pump}). The energy
+settles at $24.24 \pm 0.10$~J, very close to the target. But the acrobot never
+stays up. It keeps swinging through the top, and the closest it gets is
+$V=4.1$. Having the right energy only puts the acrobot on a path that passes
+near the top. Something has to stop it there, and that is the job of the LQR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/p4_pump_only.png}
+\caption{The same pumping law with the switch to the LQR turned off. The energy
+reaches $E_{des}$ (top), but $q_1$ keeps passing $\pi$ without staying there
+(bottom).}
+\label{fig:pump}
+\end{figure}
+
+The MATLAB output for the choice of $\rho$ and for both runs is shown in
+Figure~\ref{fig:term_rho}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/terminal_p4_rho_swingup.png}
+\caption{MATLAB output of \texttt{p4\_rho} and \texttt{p4\_swingup}.}
+\label{fig:term_rho}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{When it fails}
+
+The swing-up does not work for every choice of gains. We tried 18 gain sets,
+with $k_1\in\{20,50,100\}$, $k_2\in\{5,10\}$ and $k_3\in\{1,3,10\}$, each for
+40~s from the same start. Only 6 of them succeeded (Figure~\ref{fig:term_sweep}).
+
+What separates them is how often the torque hits the 20~N\,m limit
+(Figure~\ref{fig:sweep}). The successful sets are at the limit only 2--10\% of
+the time, and their energy reaches $E_{des}$. The failed sets are at the limit
+19--82\% of the time, and their energy gets stuck 5--27~J below the target.
+
+The reason is simple. Equation~\eqref{eq:tau} makes the elbow follow $v$ only if
+the motor really delivers that torque. When the torque is clipped, the elbow
+no longer follows $v$, and the pumping law loses control of the energy. This is
+why a stiff elbow spring ($k_1=100$) always fails: it asks for more torque than
+the motor has. A weak pumping term ($k_3=1$) also always fails, because then the
+spring and damper terms fight the swing instead of helping it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/p4_sweep_plot.png}
+\caption{Each point is one of the 18 gain sets: time spent at the torque limit
+against the mean energy over the last 10~s. Green sets swing up, red sets
+fail.}
+\label{fig:sweep}
+\end{figure}
+
+We also checked that the chosen gains do not just work from one lucky start.
+From 20 random small starting states, all 20 swung up, with the switch after a
+median of 6.6~s (range 2.5--17.9~s). The faster gains $k=[50,\,5,\,10]$
+switched sooner, after a median of 2.4~s, but failed once in 20. We kept
+$[20,\,10,\,10]$ because it is more reliable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/terminal_p4_sweep.png}
+\caption{MATLAB output of \texttt{p4\_sweep}: the 18 gain sets, and the runs
+from 20 random starting states.}
+\label{fig:term_sweep}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{Limitations}
+
+Our controller uses the same model as the simulation, so the cancellation in
+Equation~\eqref{eq:tau} is perfect. A real acrobot with friction or slightly
+different masses would not be cancelled exactly, and we did not test this.
+
+The switch also depends on timing. The region $V<10$ is small, so the acrobot
+has to pass through it. With our gains this happened in all 21 runs we tried,
+but a faster gain set missed once.
+
+Finally, the controller needs a small push to start, because it gives zero
+torque when the acrobot hangs exactly at rest.
+
+% =====================================================
+\section{Conclusion}
+
+We are finally done. Here is what each phase gave us.
+
+In Phase 1 we wrote the equations of motion and found four equilibria with zero
+torque: hanging, upright, and the two folded poses.
+
+In Phase 2 we found that only the hanging position is stable, and only
+marginally, because there is no friction. The other three are unstable, and our
+nonlinear simulations matched the linear growth rates to within 0.4\%. We also
+showed that feedback from just one joint angle, with P or PD control, can never
+stabilise the upright.
+
+In Phase 3 we used full-state LQR to hold the acrobot at the upright, at
+$(0,\pi)$ and at $(\pi,\pi)$. With only 20~N\,m of torque, the upright
+controller works for errors up to about 0.09~rad. This is a physical limit:
+every stabilising gain needs at least about 231~N\,m/rad on the shoulder.
+
+In Phase 4 we pumped energy in with the elbow and handed over to the LQR once
+$V<10$. This swings the acrobot up from hanging and holds it upright, from all
+20 random starts we tried, as long as the gains keep the motor out of
+saturation most of the time.
+
+So, starting from a pendulum hanging straight down, we have successfully
+created a self-balancing acrobot that swings itself up and stays upright, using
+only one motor at the elbow.
+
+% =====================================================
+\section{Code}
+
+All the numbers and figures in this report come from the MATLAB code in the
+\texttt{code} folder. It needs MATLAB R2020a or newer and the Control System
+Toolbox. Running \texttt{run\_all} from that folder runs every phase in order
+and saves all the figures in \texttt{code/figures}. The Phase 4 results come
+from \texttt{p4\_rho}, \texttt{p4\_swingup} and \texttt{p4\_sweep}, which use
+\texttt{swingup\_batch} for the simulation.
+
+\end{document}
