@@ -1,0 +1,287 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- look ----------
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.2em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Analysis and Control of the Acrobot}
+\fancyhead[R]{\small Phase 3: Control around the equilibria}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlist{nosep,leftmargin=1.5em}
+\AtBeginEnvironment{table}{\setstretch{1.25}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\qd}{\dot q}
+\newcommand{\qdd}{\ddot q}
+
+\setcounter{section}{2}
+
+\begin{document}
+
+\doublespacing
+
+% =====================================================
+\section{Phase 3: Control around the equilibria}
+
+In Phase 2 we saw that feedback from one joint angle cannot hold the acrobot
+upright. We need both angles and both velocities. In this phase we use all
+four to design controllers that hold the acrobot at the upright $(\pi,0)$ and
+at the two other unstable equilibria, $(0,\pi)$ and $(\pi,\pi)$. Then we find how
+far from each equilibrium the controller still works when the torque is limited
+to $|\tau|\le 20$~N\,m.
+
+% -----------------------------------------------------
+\subsection{The controller}
+
+At every equilibrium $x^*$ we use the same control law,
+\begin{equation}
+\tau = -K\,(x - x^*), \qquad \text{clipped to } |\tau| \le 20~\text{N\,m}.
+\end{equation}
+The angle errors are wrapped to $(-\pi,\pi]$, so that $q_1=-\pi$ and $q_1=\pi$
+count as the same pose.
+
+This only works if the elbow torque can steer all four states. We checked this
+in MATLAB: the controllability matrix $[\,B\ \ AB\ \ A^2B\ \ A^3B\,]$ has rank 4
+at every equilibrium, so a stabilising $K$ always exists.
+
+To choose $K$ we use LQR. It picks the $K$ that makes the cost
+\begin{equation}
+J = \int_0^\infty \big(\delta x^{T} Q\,\delta x + R\,\delta\tau^2\big)\,dt
+\end{equation}
+as small as possible. $Q$ says how much we care about angle and velocity
+errors, and $R$ says how expensive torque is. So instead of guessing four gains,
+we only choose two weights that have a clear meaning. LQR also always gives a
+stable closed loop when the system is controllable.
+
+% -----------------------------------------------------
+\subsection{Our designs}
+
+We weighted the angle errors ten times more than the velocity errors. For the
+upright we used $Q=\mathrm{diag}(10,10,1,1)$. For $(0,\pi)$ and $(\pi,\pi)$ we
+raised $Q$ ten times, because with the upright's weights their slowest poles
+were only about $-0.5$ and $-0.4$, which settle too slowly. $R=1$ throughout.
+Table~\ref{tab:lqr} gives the results, and Figure~\ref{fig:term_design} shows
+the MATLAB output.
+
+\begin{table}[H]
+\centering
+\caption{LQR designs ($R=1$). All closed-loop poles are in the left half-plane.}
+\label{tab:lqr}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Equilibrium & Open-loop poles & $K$ & Closed-loop poles\\
+\midrule
+$(\pi,0)$   & $\pm2.240,\ \pm6.101$  & $[-266.1,\,-107.3,\,-115.0,\,-54.3]$ & $-10.09,\ -4.25,\ -2.24\pm0.04j$\\
+$(0,\pi)$   & $\pm3.177,\ \pm4.301j$ & $[6.3,\,53.7,\,6.3,\,14.5]$          & $-3.72,\ -3.16,\ -1.46\pm4.22j$\\
+$(\pi,\pi)$ & $\pm4.301,\ \pm3.177j$ & $[-55.8,\,45.2,\,-15.2,\,5.9]$       & $-5.45,\ -3.69,\ -1.22\pm3.19j$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The upright gains are much larger than the others. A shoulder error of only
+0.05~rad already asks for $266.1\times0.05 = 13.3$~N\,m at the upright, against
+0.3~N\,m at $(0,\pi)$ and 2.8~N\,m at $(\pi,\pi)$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/terminal_p3_design.png}
+\caption{MATLAB output of \texttt{p3\_design}: the three designs, and the effect
+of $R$ at the upright.}
+\label{fig:term_design}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{Why the upright gain cannot be made small}
+
+Our first thought was to make torque more expensive by raising $R$, so the
+upright gains would drop. Table~\ref{tab:R} shows what happens. The gains do
+drop at first, but then they stop at about $K_1\approx-231$~N\,m/rad, no matter
+how large $R$ gets.
+
+\begin{table}[H]
+\centering
+\caption{Upright LQR with $Q=\mathrm{diag}(10,10,1,1)$ for increasing $R$.}
+\label{tab:R}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$R$ & $K_1$ & $K_2$ & $K_3$ & $K_4$ & $|K_1|\times0.05$ (N\,m)\\
+\midrule
+0.01   & $-1258.2$ & $-532.0$ & $-547.5$ & $-261.0$ & 62.9\\
+0.1    & $-466.2$  & $-192.9$ & $-202.2$ & $-96.0$  & 23.3\\
+1      & $-266.1$  & $-107.3$ & $-115.0$ & $-54.3$  & 13.3\\
+10     & $-235.1$  & $-94.1$  & $-101.5$ & $-47.9$  & 11.8\\
+100    & $-231.8$  & $-92.7$  & $-100.0$ & $-47.2$  & 11.6\\
+10000  & $-231.4$  & $-92.6$  & $-99.8$  & $-47.1$  & 11.6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When torque is very expensive, LQR does the least it can to stabilise the
+system. It mirrors the two unstable poles to the left half-plane, $+2.24\to-2.24$
+and $+6.10\to-6.10$, and leaves the rest alone. Those unstable poles come from
+gravity and the link inertias, so this minimum gain is a property of the
+acrobot, not of our tuning. As a rough estimate, 20~N\,m is used up once the
+shoulder error reaches $20/231\approx0.09$~rad.
+
+The physical reason is that the shoulder has no motor. To push link 1 back, the
+elbow has to swing link 2 so that the reaction torque tips link 1. That
+indirect route needs a big elbow torque even for a small shoulder error.
+
+% -----------------------------------------------------
+\subsection{Responses with the torque limit}
+
+We then tested the three controllers on the full nonlinear model, with the
+torque clipped at $\pm20$~N\,m, using \texttt{ode45}
+(Figures~\ref{fig:resp} and~\ref{fig:term_resp}).
+
+From 0.07~rad the upright recovers. The first torque is
+$266.1\times0.07=18.6$~N\,m, just under the limit. To save the balance, the
+elbow swings through about 1.3~rad while the shoulder dips, and then both come
+back. From 0.12~rad it falls. The controller asks for about 32~N\,m, the motor
+stays stuck at the limit for most of the run, and the links swing over.
+
+At $(0,\pi)$ the controller recovers even from $(0.5,\ 2.5)$~rad, where link 2
+starts 143° from its target. The torque saturates only for the first 0.21~s.
+At $(\pi,\pi)$, from $(0.3,\ 0.3)$~rad, the peak torque is only 3.2~N\,m. Both
+settle in about 4~s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/p3_responses.png}
+\caption{Nonlinear closed-loop responses with $|\tau|\le20$~N\,m. Top: angle
+errors. Bottom: torque, with the limit dashed. From left: upright from 0.07~rad
+(recovers), upright from 0.12~rad (falls), $(0,\pi)$ from $(0.5,2.5)$~rad, and
+$(\pi,\pi)$ from $(0.3,0.3)$~rad.}
+\label{fig:resp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/terminal_p3_response.png}
+\caption{MATLAB output of \texttt{p3\_response}.}
+\label{fig:term_resp}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{How far each controller works}
+
+Four test runs are not enough to say where a controller stops working, so we
+tested a whole grid of starting points. For each equilibrium we took a
+$41\times41$ grid of starting angle errors $(\delta q_1,\delta q_2)$, with zero
+starting velocity, and simulated all 1681 runs on the nonlinear model with the
+torque clipped. We used RK4 with a 1~ms step, which behaves like a digital
+controller running at 1~kHz. A run counts as recovered if the final error is
+below 0.02.
+
+From each grid we read off the safe radius $r_{safe}$, which is the distance to
+the nearest starting point that fails. Every start inside this circle recovers,
+whatever the direction. Table~\ref{tab:roa} and Figure~\ref{fig:roa} show the
+results.
+
+\begin{table}[H]
+\centering
+\caption{How far from each equilibrium the controller still works, with zero
+starting velocity and $|\tau|\le20$~N\,m.}
+\label{tab:roa}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Equilibrium & Grid & $r_{safe}$ & Along $q_1$ & Along $q_2$\\
+\midrule
+$(\pi,0)$   & $\pm0.4$~rad & 0.089~rad & 0.08~rad & 0.18~rad\\
+$(0,\pi)$   & $\pm\pi$     & 3.14~rad  & 2.99~rad & 3.14~rad\\
+$(\pi,\pi)$ & $\pm\pi$     & 0.57~rad  & 0.63~rad & 1.10~rad\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/p3_roa_angles.png}
+\caption{Starting angle errors from which each controller recovers (green) or
+fails (red). The dashed circle is $r_{safe}$. Note the scales: $\pm0.4$~rad for
+the upright and $\pm\pi$ for the other two.}
+\label{fig:roa}
+\end{figure}
+
+The upright only works within 0.089~rad, which matches our rough estimate of
+0.09~rad from the gains. Its working region is not a circle but a narrow
+diagonal band. Along this band the combined centre of mass of the two links
+stays above the shoulder. Its horizontal position is proportional to
+$1.5\sin q_1 + \sin(q_1+q_2)$, which near the upright stays zero when
+$\delta q_2 \approx -2.5\,\delta q_1$. On that line gravity gives no torque
+about the shoulder, so nothing starts the fall. Our gains agree: the ratio
+$K_2/K_1 = 107.3/266.1$ makes the starting torque zero on
+$\delta q_2 = -2.48\,\delta q_1$, almost the same line. The small green islands
+outside the band recover by luck, after the links swing around, so we do not
+count them.
+
+At $(0,\pi)$ the controller works from almost anywhere. Here the motor drives
+link 2 directly, and holding link 2 up needs at most
+$m_2 g \ell_2/2 = 9.81$~N\,m, which is under the limit. The only failures are
+the two corner points where link 1 starts pointing straight up.
+
+At $(\pi,\pi)$ link 2 hangs below link 1, so the combined centre of mass is only
+0.25~m above the shoulder, against 1.25~m at the upright. The gains needed are
+about five times smaller, and the safe radius is about six times larger.
+
+We also tested the upright with a starting shoulder velocity instead of an
+elbow angle (Figure~\ref{fig:vel}). With zero angle error, it only survives a
+shoulder velocity of up to 0.10~rad/s. This will matter in Phase 4, because the
+swing-up has to arrive at the top almost at rest.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/p3_roa_upright_velocity.png}
+\caption{Upright controller: recovery (green) from a starting shoulder angle
+error and shoulder velocity.}
+\label{fig:vel}
+\end{figure}
+
+Raising or lowering $R$ barely changes the upright's region: $R=0.1$, 1 and 10
+give $r_{safe}=0.089$, 0.089 and 0.082~rad (Figure~\ref{fig:term_region}). This
+agrees with Section 3.3, since the gain cannot go below about 231~N\,m/rad
+anyway.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/terminal_p3_region.png}
+\caption{MATLAB output of \texttt{p3\_region}.}
+\label{fig:term_region}
+\end{figure}
+
+% -----------------------------------------------------
+\subsection{Summary}
+
+Full-state LQR holds the acrobot at all three unstable equilibria. How far each
+controller works depends on how directly the motor can act on the part that is
+balanced. $(0,\pi)$ works from almost any start, $(\pi,\pi)$ within 0.57~rad,
+and the upright within only 0.09~rad. The upright limit comes from the physics,
+not from our tuning. This tells us what Phase 4 has to do: bring the acrobot
+very close to the top, slowly, before this controller can catch it.
+
+\end{document}
