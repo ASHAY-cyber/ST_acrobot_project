@@ -11,7 +11,7 @@ Team: Ashay Tiwari (2025102037), Ridhim Mittal (2025102075), Aditya Narayan Gaur
 
 ## How to run
 
-Open MATLAB in the `code` folder and run:
+Open MATLAB in the code folder (`code/` in the repository, `codes/` in the submission zip) and run:
 
 ```matlab
 run_all
@@ -73,18 +73,21 @@ Random starts in `p4_rho.m` and `p4_sweep.m` use fixed seeds, so repeated runs g
 
 ## Figures
 
-The scripts make exactly the plots used in the phase reports. Some have different file names in the reports:
+The scripts make exactly the plots used in the reports. The table gives each plot's figure number in the final report, its name in the `code plots/` folder of the submission zip, and its file name in the phase report.
 
-| Code (`figures/`) | Report |
-|---|---|
-| `p2_pzmaps.png` | `final_report/phase2/figures/pzmaps.png` |
-| `p2_unstable_growth.png` | `final_report/phase2/figures/growth_rates.png` |
-| `p2_unstable_lin_vs_nonlin.png` | `final_report/phase2/figures/unstable_lin_vs_nonlin.png` |
-| `p2_hanging_small.png` | `final_report/phase2/figures/hanging_small.png` |
-| `p2_hanging_resonance.png` | `final_report/phase2/figures/resonance.png` |
-| `p2_P_sweep.png` | `final_report/phase2/figures/p_sweep.png` |
-| `p3_responses.png`, `p3_roa_angles.png` | same names in `final_report/phase3/figures/` |
-| `p4_rho.png`, `p4_swingup.png`, `p4_pump_only.png` | same names in `final_report/phase4/figures/` |
-| `p4_sweep.png` | `final_report/phase4/figures/p4_sweep_plot.png` |
+| Code (`figures/`) | Final report | Submission zip (`code plots/`) | Phase report |
+|---|---|---|---|
+| `p2_pzmaps.png` | Figure 2.1 | `Phase2_1_pole_zero_maps.png` | `phase2/figures/pzmaps.png` |
+| `p2_unstable_growth.png` | Figure 2.2 | `Phase2_2_unstable_growth_rates.png` | `phase2/figures/growth_rates.png` |
+| `p2_unstable_lin_vs_nonlin.png` | Figure 2.3 | `Phase2_3_linear_vs_nonlinear_fall.png` | `phase2/figures/unstable_lin_vs_nonlin.png` |
+| `p2_hanging_small.png` | Figure 2.4 | `Phase2_4_hanging_small_oscillation.png` | `phase2/figures/hanging_small.png` |
+| `p2_hanging_resonance.png` | Figure 2.5 | `Phase2_5_resonance_forcing.png` | `phase2/figures/resonance.png` |
+| `p2_P_sweep.png` | Figure 2.6 | `Phase2_6_P_control_gain_sweep.png` | `phase2/figures/p_sweep.png` |
+| `p3_responses.png` | Figure 3.1 | `Phase3_1_closed_loop_responses.png` | `phase3/figures/p3_responses.png` |
+| `p3_roa_angles.png` | Figure 3.2 | `Phase3_2_region_of_attraction.png` | `phase3/figures/p3_roa_angles.png` |
+| `p4_rho.png` | Figure 4.1 | `Phase4_1_handover_threshold.png` | `phase4/figures/p4_rho.png` |
+| `p4_swingup.png` | Figure 4.2 | `Phase4_2_swingup_with_LQR.png` | `phase4/figures/p4_swingup.png` |
+| `p4_pump_only.png` | Figure 4.3 | `Phase4_3_pumping_only.png` | `phase4/figures/p4_pump_only.png` |
+| `p4_sweep.png` | Figure 4.4 | `Phase4_4_gain_sweep.png` | `phase4/figures/p4_sweep_plot.png` |
 
-The MATLAB Command Window screenshots in the reports (`terminal_*.png`, shown as Outputs) were taken from an earlier run. Re-running `run_all` gives the same results, with two printed lines worded differently: `p3_design` now prints the computed minimum gain (231 N·m/rad instead of the old fixed 232), and `p3_region` no longer mentions the removed velocity plot. Retake Phase 3 Outputs 1 and 3 if they should match the code exactly.
+Phase report paths are under `final_report/`. The MATLAB Command Window screenshots in the reports (shown as Outputs 3.1–3.3, 4.1 and 4.2) were taken from the final run of `run_all` and match the code.

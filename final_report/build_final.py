@@ -55,6 +55,10 @@ pre = pre.replace(old_head, "\\fancyhead[R]{\\small Final report}")
 old_left = "\\fancyhead[L]{\\small Analysis and Control of the Acrobot}"
 assert old_left in pre
 pre = pre.replace(old_left, "\\fancyhead[L]{\\small Self-Balancing Acrobot}")
+# Number figures, tables, Outputs, the flowchart and equations by phase
+# (section): Figure 2.3 is the third figure of Phase 2.
+pre += "".join("\\counterwithin{%s}{section}\n" % c
+               for c in ("figure", "table", "termout", "flowchart", "equation"))
 # Let floats move so pages are not left half empty, and allow fuller pages.
 pre += ("\\renewcommand{\\topfraction}{0.9}\n"
         "\\renewcommand{\\bottomfraction}{0.8}\n"
@@ -91,6 +95,13 @@ title = (
 intro_p1 = between(p1, "\\section*{Introduction}", "\\clearpage\n\\appendix")
 i = intro_p1.index("\\section{Phase 1")
 intro, phase1 = intro_p1[:i], intro_p1[i:]
+# The introduction comes before Phase 1, so its one table is left unnumbered;
+# everything from Phase 1 on is numbered by phase (Figure 2.3, Table 3.1, ...).
+for old, new in (("(Table~\\ref{tab:phases})", "(see the table below)"),
+                 ("\\caption{Phases of the project.}\n\\label{tab:phases}",
+                  "\\caption*{Phases of the project.}")):
+    assert old in intro, old
+    intro = intro.replace(old, new)
 appendix = p1[p1.index("\\clearpage\n\\appendix"): p1.index("\\end{document}")]
 
 phase2 = body(read(P2), "\\section{Phase 2")
